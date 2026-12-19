@@ -13,7 +13,10 @@
 - `split_build.py` — 从原始单文件 HTML 拆分生成上述目录
 - `deploy_fuzhou.py` — 增量部署到 `aidertech.cn/fuzhou`
 
-原始 415 MB 单文件 `闽都胜迹完成版.html` 未纳入版本库（超过 GitHub 单文件 100 MB 限制）。
+原始 415 MB 单文件 `闽都胜迹完成版.html` 未纳入版本库（超过 GitHub 单文件限制）。
+
+`yantai.glb`（61 MB）超过 GitHub API 单文件上限，仓库中拆成两个分块存于
+`mindufushengji/models/_chunks/`。克隆后运行 `python restore_yantai.py` 还原完整模型。
 
 ## 本地预览
 

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<!-- saved from url=(0208)file:///D:/%E7%A6%8F%E5%BB%BA%E6%97%85%E6%B8%B8%E7%BD%91%E9%A1%B5%E8%AE%BE%E8%AE%A1/%E9%BC%93%E5%B1%B1%E6%B6%8C%E6%B3%89%E5%AF%BA_%E4%BA%A4%E4%BA%92%E7%BD%91%E9%A1%B5_%E5%AE%8C%E6%95%B4%E6%A8%A1%E5%9E%8B.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>福州烟台山 · 可交互三维沙盘</title>
+<style>
+  /* =====================================================================
+     设计基调：宣纸米黄 + 细棕描边 + 圆角 + 祥云角饰 + 朱砂印
+     所有面板共用一套 .paper / .pill，保证整页风格统一
+     ===================================================================== */
+  :root {
+    --paper-1: #fdf8ea;
+    --paper-2: #f5e9d0;
+    --line:    rgba(150,116,74,.50);
+    --line-2:  rgba(150,116,74,.28);
+    --ink:     #4b3826;
+    --ink-2:   #7b6a54;
+    --ink-3:   #a1907a;
+    --seal:    #9e3b28;
+    --seal-2:  #85301f;
+    --shadow:  0 10px 26px rgba(92,68,42,.16);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    background: #efe6d8; color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  #c { position: fixed; inset: 0; display: block; }
+
+  /* 祥云角饰：贴在面板四角的小 SVG，只描边 */
+  .cloud {
+    position: absolute; width: 46px; height: 26px; pointer-events: none;
+    opacity: .45;
+    background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 34'%3E%3Cpath d='M10 28c-4.4 0-8-3.4-8-7.6 0-4.1 3.3-7.5 7.4-7.6C10.4 7.6 15.3 4 21 4c5 0 9.3 3 11 7.2 1-.4 2.1-.6 3.2-.6 4.6 0 8.4 3.6 8.4 8.1 0 .3 0 .6-.1.9 2.6.9 4.5 3.3 4.5 6.2 0 1.6-.6 3-1.6 4.2' fill='none' stroke='%23a1794c' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M55 30H16' stroke='%23a1794c' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  .cloud.tl { left: 9px;  top: 7px; }
+  .cloud.tr { right: 9px; top: 7px; transform: scaleX(-1); }
+  .cloud.bl { left: 9px;  bottom: 6px; transform: scaleY(-1); }
+  .cloud.br { right: 9px; bottom: 6px; transform: scale(-1,-1); }
+
+  /* 通用纸面板 */
+  .paper {
+    position: relative;
+    background: linear-gradient(180deg, var(--paper-1) 0%, var(--paper-2) 100%);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.75);
+  }
+
+  /* ---------------- 左上角：寺名卡 ---------------- */
+  .brand-card {
+    position: fixed; left: 26px; top: 24px; width: 308px; z-index: 6;
+    padding: 16px 20px 13px;
+  }
+  .title-row { display: flex; align-items: center; gap: 10px; }
+  .title-row h1 {
+    font-family: "Songti SC", "Noto Serif SC", "SimSun", serif;
+    font-size: 31px; letter-spacing: 7px; font-weight: 600;
+    margin: 0; color: #3b2c1c; line-height: 1.15;
+  }
+  .seal {
+    width: 22px; height: 22px; border-radius: 3px; flex: 0 0 auto;
+    background: var(--seal); color: #fdf6e6;
+    font-family: "Songti SC", serif; font-size: 13px; line-height: 22px;
+    text-align: center; letter-spacing: 0; transform: translateY(-2px);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+  }
+  .sub {
+    font-size: 11px; color: var(--ink-2); letter-spacing: 1.1px;
+    margin-top: 9px;
+  }
+  .rule { height: 1px; background: var(--line-2); margin: 11px 0; }
+  .rule.dash {
+    height: 0; background: none;
+    border-top: 1px dashed var(--line-2); margin: 9px 0 8px;
+  }
+  .motto { font-size: 12px; color: #5d4a34; letter-spacing: 1.4px; }
+  .tip-line { font-size: 10px; color: var(--ink-3); letter-spacing: .4px; line-height: 1.6; }
+
+  /* ---------------- 右上角：昼夜（竖排胶囊） ---------------- */
+  .mode-panel {
+    position: fixed; right: 26px; top: 24px; z-index: 6;
+    display: flex; flex-direction: column; gap: 9px; width: 104px;
+  }
+
+  /* 胶囊按钮：三张图共同的按钮语言 */
+  .pill {
+    position: relative;
+    display: block; width: 100%;
+    padding: 9px 12px;
+    font-family: inherit; font-size: 12px; letter-spacing: 2px;
+    color: #5b4732; cursor: pointer;
+    background: linear-gradient(180deg, #fdf8ec 0%, #f4e8cf 100%);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 3px 8px rgba(92,68,42,.12);
+    transition: .22s ease;
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: rgba(150,116,74,.85); box-shadow: inset 0 1px 0 #fff, 0 5px 14px rgba(92,68,42,.18); transform: translateY(-1px); }
+  .pill.on {
+    background: linear-gradient(180deg, #a8452f 0%, #8a3021 100%);
+    border-color: #7d2c1e; color: #fdf6e6;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 16px rgba(126,44,30,.32);
+  }
+
+  /* ---------------- 右侧中部：地标卡 ---------------- */
+  .poi-card {
+    position: fixed; width: 320px; z-index: 7;
+    left: auto; right: 26px; top: 50%; margin-top: -130px;
+    opacity: 0; pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity .3s ease, transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .poi-card.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .poi-card .cloud.tr { top: 6px; right: 8px; opacity: .32; }
+  .poi-card .cloud.bl { bottom: 5px; left: 8px; opacity: .32; }
+
+  .poi-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 12px 11px 18px;
+    border-bottom: 1px solid var(--line-2);
+    cursor: grab; user-select: none;
+  }
+  .poi-head:active { cursor: grabbing; }
+  .poi-head h3 {
+    font-family: "Songti SC", "Noto Serif SC", serif;
+    font-size: 19px; font-weight: 600; letter-spacing: 2.5px;
+    margin: 0; color: #3b2c1c;
+  }
+  .poi-acts { display: flex; gap: 7px; }
+  .icon-btn {
+    width: 25px; height: 25px; border-radius: 50%; padding: 0;
+    display: grid; place-items: center;
+    background: linear-gradient(180deg,#fdf9ef,#f3e7cd);
+    border: 1px solid var(--line);
+    color: #7a6446; font-size: 12px; line-height: 1; cursor: pointer;
+    transition: .2s;
+  }
+  .icon-btn:hover { border-color: rgba(150,116,74,.9); color: var(--seal); }
+  .icon-btn.faved {
+    background: linear-gradient(180deg,#a8452f,#8a3021);
+    border-color: #7d2c1e; color: #ffe9b8;
+  }
+
+  .poi-body { padding: 13px 18px 12px; }
+  .chip {
+    display: inline-block; font-size: 10px; letter-spacing: 1.6px;
+    color: #6d5539; padding: 3px 9px; margin-bottom: 10px;
+    border: 1px solid var(--line); border-radius: 4px;
+    background: rgba(255,255,255,.35);
+  }
+  .poi-body p {
+    font-size: 12px; line-height: 1.95; color: #5d4c39;
+    margin: 0; letter-spacing: .3px; text-align: justify;
+  }
+  .poi-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 14px 11px 18px;
+    border-top: 1px dashed var(--line-2);
+  }
+  .poi-foot .foot-hint { font-size: 9px; color: var(--ink-3); letter-spacing: .3px; }
+  .go-btn {
+    flex: 0 0 auto; padding: 7px 14px; font-size: 11px; letter-spacing: 1.4px;
+    color: #fdf6e6; cursor: pointer; font-family: inherit;
+    background: linear-gradient(180deg,#a8452f,#8a3021);
+    border: 1px solid #7d2c1e; border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 4px 12px rgba(126,44,30,.28);
+    transition: .2s;
+  }
+  .go-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+  /* ---------------- 底部：地标 + 控制条 ---------------- */
+  .poi-nav {
+    position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%);
+    display: flex; gap: clamp(4px, .7vw, 9px); z-index: 5; flex-wrap: nowrap; justify-content: center;
+    max-width: 96vw;
+  }
+  .poi-nav .pill { width: auto; padding: 8px clamp(7px, 1.2vw, 17px); letter-spacing: 1.6px; }
+
+  .hud {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 6px; z-index: 5;
+    padding: 6px 7px;
+  }
+  .hud button {
+    border: 1px solid transparent; background: transparent;
+    padding: 8px 16px; font-size: 12px; letter-spacing: 1.4px;
+    color: #5b4732; cursor: pointer; font-family: inherit;
+    border-radius: 999px; transition: .2s;
+  }
+  .hud button:hover { background: rgba(158,59,40,.08); border-color: var(--line-2); }
+  .hud button.primary {
+    background: linear-gradient(180deg,#a8452f,#8a3021);
+    border-color: #7d2c1e; color: #fdf6e6;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 4px 12px rgba(126,44,30,.3);
+  }
+  .hud button.primary:hover { filter: brightness(1.06); }
+
+  /* ---------------- 3D 标签 ---------------- */
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+  .label {
+    position: absolute; transform: translate(-50%, -50%);
+    padding: 4px 11px; border-radius: 999px;
+    background: linear-gradient(180deg,#fdf9ef,#f4e8cf);
+    border: 1px solid var(--line);
+    font-size: 11px; letter-spacing: 1.2px; color: #5b4732; white-space: nowrap;
+    box-shadow: 0 5px 14px rgba(92,68,42,.18), inset 0 1px 0 #fff;
+    visibility: hidden; pointer-events: auto; cursor: pointer;
+  }
+  .label::after {
+    content: ""; position: absolute; left: 50%; top: 100%;
+    width: 1px; height: 13px; background: rgba(150,116,74,.45);
+  }
+
+  /* ---------------- 角落提示 ---------------- */
+  .corner {
+    position: fixed; bottom: 18px; z-index: 4;
+    font-size: 9px; letter-spacing: 1.6px; color: #a1907a;
+  }
+  .corner.l { left: 26px; }
+  .corner.r { right: 26px; text-align: right; line-height: 1.7; }
+
+  /* ---------------- 载入 ---------------- */
+  #loading {
+    position: fixed; inset: 0; z-index: 20;
+    background: linear-gradient(180deg,#efe6d8,#e7dcc8);
+    display: grid; place-items: center;
+    font-size: 12px; letter-spacing: 3px; color: #8b7a63;
+  }
+
+  /* ---------------- 夜：面板换成深色纸 ---------------- */
+  body.night {
+    --paper-1: #2a2721; --paper-2: #211f1a;
+    --line: rgba(198,164,116,.42); --line-2: rgba(198,164,116,.22);
+    --ink: #ecdfc6; --ink-2: #bda98c; --ink-3: #8e7d64;
+    --shadow: 0 10px 26px rgba(0,0,0,.45);
+  }
+  body.night .title-row h1 { color: #f1e4c8; }
+  body.night .poi-head h3 { color: #f1e4c8; }
+  body.night .pill { background: linear-gradient(180deg,#332f28,#282520); color: #e3d3b4; }
+  body.night .pill.on, body.night .go-btn, body.night .hud button.primary,
+  body.night .icon-btn.faved { background: linear-gradient(180deg,#b2482f,#8f3220); color: #fff3da; }
+  body.night .poi-body p, body.night .motto { color: #cdbca0; }
+  body.night .chip { color: #cbb693; background: rgba(255,255,255,.04); }
+  body.night .icon-btn { background: linear-gradient(180deg,#332f28,#282520); color: #cbb693; }
+  body.night .label { background: linear-gradient(180deg,#332f28,#282520); color: #ecdfc6; }
+  body.night .cloud { opacity: .28; filter: brightness(1.5); }
+
+  @media (max-width: 900px) {
+    .brand-card { left: 12px; top: 12px; width: 232px; padding: 12px 14px 11px; }
+    .title-row h1 { font-size: 24px; letter-spacing: 5px; }
+    .mode-panel { right: 12px; top: 12px; width: 88px; }
+    .poi-card { right: 12px; left: 12px; width: auto; top: auto; bottom: 150px; margin-top: 0; }
+    .poi-nav { bottom: 92px; }
+    .poi-nav .pill { padding: 6px 11px; font-size: 11px; }
+    .hud button { padding: 7px 11px; font-size: 11px; }
+    .corner { display: none; }
+  }
+<style id="loadBgStyle">
+#loading .load-bg{position:absolute;inset:0;overflow:hidden;z-index:0;}
+#loading .load-slide{position:absolute;inset:0;background-size:cover;background-position:center;
+  opacity:0;transition:opacity .9s ease;transform:scale(1.03);}
+#loading .load-slide.on{opacity:1;}
+#loading .load-bg::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(247,239,230,.28),rgba(231,220,200,.62));}
+#loading .load-card{position:relative;z-index:1;}
+</style>
+</style>
+<style id="loadProgressStyle">
+#loading .load-card{width:min(420px,calc(100vw - 48px));padding:26px 28px;background:#FFF9F3;
+  border:1px solid rgba(84,68,63,.14);border-radius:18px;box-shadow:0 8px 30px rgba(84,68,63,.10);
+  text-align:center;}
+#loading .load-title{font-size:16px;font-weight:800;color:#54443F;letter-spacing:2px;}
+#loading .load-sub{margin-top:8px;font-size:12px;color:#8A756D;letter-spacing:1px;}
+#loading .load-track{margin-top:18px;height:8px;border-radius:999px;
+  background:rgba(84,68,63,.14);overflow:hidden;}
+#loading .load-bar{height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#D9897E,#C4675A);transition:width .18s ease;}
+#loading .load-meta{display:flex;justify-content:space-between;margin-top:10px;
+  font-size:12px;color:#8A756D;letter-spacing:.5px;}
+#loading.done{opacity:0;transition:opacity .4s ease;pointer-events:none;}
+body.night #loading .load-card{background:#2a2721;border-color:rgba(198,164,116,.42);}
+body.night #loading .load-title{color:#ecdfc6;}
+body.night #loading .load-sub,body.night #loading .load-meta{color:#bda98c;}
+</style>
+</head>
+<body><div id="loading">
+<div class="load-bg" id="loadBg"><div class="load-slide on" style="background-image:url('../images/6fea9f159d8e5097.jpg')"></div><div class="load-slide" style="background-image:url('../images/4e727f973a6a654c.jpg')"></div><div class="load-slide" style="background-image:url('../images/c145bd3a55f03d3a.jpg')"></div><div class="load-slide" style="background-image:url('../images/c150f3f8f728de70.jpg')"></div></div>
+  <div class="load-card">
+    <div class="load-title">闽都胜迹 · 三维沙盘</div>
+    <div class="load-sub" id="loadSub">正在连接模型…</div>
+    <div class="load-track"><div class="load-bar" id="loadBar"></div></div>
+    <div class="load-meta"><span id="loadPct">0%</span><span id="loadSize">—</span></div>
+  </div>
+</div>
+
+
+<canvas id="c" width="2548" height="1402" style="width: 1699px; height: 935px;"></canvas>
+
+
+<!-- ============ 左上：景点名卡（图 1） ============ -->
+<section class="brand-card paper">
+  <div class="cloud tl"></div>
+  <div class="cloud tr"></div>
+  <div class="title-row">
+    <h1>烟台山</h1>
+    <span class="seal">台</span>
+  </div>
+  <div class="sub">福州 · 闽江之畔 ｜ 万国建筑 · 文艺山丘</div>
+  <div class="rule"></div>
+  <div class="motto">福州烟台山 · 五景寻踪</div>
+  <div class="rule dash"></div>
+  <div class="tip-line">点击建筑或标签，弹出可拖动介绍</div>
+</section>
+
+<!-- ============ 右上：昼夜（图 3 的竖排胶囊） ============ -->
+<aside class="mode-panel">
+  <button class="pill on" id="btnDay">晴 · 白日</button>
+  <button class="pill" id="btnNight">夜 · 灯火</button>
+</aside>
+
+<!-- ============ 右侧中部：地标卡（图 2） ============ -->
+<article class="poi-card paper" id="card">
+  <div class="cloud tr"></div>
+  <div class="cloud bl"></div>
+  <header class="poi-head" id="cardHead">
+    <h3 id="cardTitle">烟台山</h3>
+    <div class="poi-acts">
+      <button class="icon-btn" id="cardStar" title="收藏">☆</button>
+      <button class="icon-btn" id="cardClose" title="关闭">✕</button>
+    </div>
+  </header>
+  <div class="poi-body">
+    <div class="chip" id="cardTag">万国建筑 · 五景寻踪</div>
+    <p id="cardDesc"></p>
+  </div>
+  <footer class="poi-foot">
+    <span class="foot-hint">按住标题栏可拖动 · 星标收藏</span>
+  </footer>
+</article>
+
+<!-- ============ 底部：地标 + 控制条（图 4 的原有交互） ============ -->
+<div id="labels"></div>
+<nav class="poi-nav" id="poiNav"></nav>
+<div class="hud paper">
+  <button id="btnReset">⛶ 全景</button>
+  <button id="btnPause">⏸ 暂停</button>
+  <button id="btnWalk" class="primary">🚶 漫步烟台</button>
+</div>
+
+<div class="corner l">左键旋转 · 滚轮缩放 · 右键平移</div>
+<div class="corner r">YANTAISHAN · FUZHOU<br>26°02′N · 119°18′E</div>
+
+
+<script src="../js/three.min.js"></script>
+<script src="../js/OrbitControls.js"></script>
+<script src="../js/GLTFLoader.js"></script>
+<script>
+/* =========================================================================
+   福州上下杭 · 可交互三维沙盘
+   3D 部分不做任何改动：整场景网格原样载入，只调整相机/灯光/后处理参数。
+   ① 场景  ② 载入模型  ③ 地标  ④ 交互  ⑤ 夜色灯火
+   ========================================================================= */
+
+/* ---------------- ① 场景 ---------------- */
+const canvas   = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const BG_DAY = new THREE.Color('#efe6d8');
+const BG_NIGHT = new THREE.Color('#0d1519');
+scene.background = BG_DAY.clone();
+scene.fog = new THREE.Fog(BG_DAY.clone(), 420, 900);
+
+const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 1, 3000);
+camera.position.set(40, 106, 172);
+
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.target.set(2, -1, -6);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 55;
+controls.maxDistance = 460;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.35;
+
+const hemi = new THREE.HemisphereLight('#ffffff', '#cbb89e', 0.72);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight('#fff4e0', 0.62);
+sun.position.set(90, 150, 70);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -110; sun.shadow.camera.right = 110;
+sun.shadow.camera.top = 110;   sun.shadow.camera.bottom = -110;
+sun.shadow.camera.near = 1;    sun.shadow.camera.far = 600;
+sun.shadow.bias = -0.0012;
+scene.add(sun);
+
+/* ---------------- ② 载入模型（原样，不改动） ---------------- */
+const MODEL_B64 = true;
+const SCALE = 120 / 1.175;
+
+function b64ToBuf(b64) {
+  const bin = atob(b64);
+  const len = bin.length;
+  const buf = new Uint8Array(len);
+  for (let i = 0; i < len; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}
+
+let modelRoot = null;
+const anchors = [];
+
+if (!MODEL_B64) {
+  const loadingEl = document.getElementById('loading');
+  if (loadingEl) loadingEl.innerHTML =
+    '缺少模型数据 —— 请确认模型数据已内嵌在 HTML 中';
+}
+
+function __fmtMB(b){ return (b/1048576).toFixed(1); }
+function __updateLoadProgress(p){
+  var bar=document.getElementById('loadBar'), pct=document.getElementById('loadPct'),
+      size=document.getElementById('loadSize'), sub=document.getElementById('loadSub');
+  if(!bar) return;
+  var loaded=(p&&p.loaded)||0, total=(p&&p.total)||0;
+  if(total>0){
+    var v=Math.min(100, loaded/total*100);
+    bar.style.width=v.toFixed(1)+'%';
+    pct.textContent=Math.round(v)+'%';
+    size.textContent=__fmtMB(loaded)+' / '+__fmtMB(total)+' MB';
+  }else{
+    bar.style.width='12%';
+    pct.textContent='…';
+    size.textContent=__fmtMB(loaded)+' MB';
+  }
+  if(sub) sub.textContent='正在下载三维模型…';
+}
+function __finishLoad(el){
+  var bar=document.getElementById('loadBar'), pct=document.getElementById('loadPct');
+  if(bar) bar.style.width='100%';
+  if(pct) pct.textContent='100%';
+  var sub=document.getElementById('loadSub'); if(sub) sub.textContent='场景就绪';
+  el.classList.add('done');
+  setTimeout(function(){ el.remove(); }, 420);
+}
+function __failLoad(el){
+  if(!el) return;
+  el.classList.add('failed');
+  var bar=document.getElementById('loadBar'); if(bar) bar.style.background='#C4675A';
+}
+new THREE.GLTFLoader().load('../models/yantai.glb', gltf => {
+  const m = gltf.scene;
+  m.scale.setScalar(SCALE);
+
+  const box0 = new THREE.Box3().setFromObject(m);
+  const c0 = box0.getCenter(new THREE.Vector3());
+  m.position.set(-c0.x, -box0.min.y, -c0.z);
+  scene.add(m);
+  modelRoot = m;
+
+  m.traverse(o => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+      if (o.material && o.material.map) {
+        o.material.map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      }
+    }
+  });
+
+  const toWorld = (x, z) => new THREE.Vector3(x * SCALE, 0, z * SCALE);
+  SITES.forEach(s => {
+    const p = toWorld(s.x, s.z);
+    p.y = s.y * SCALE;
+    anchors.push({ key: s.key, pos: p, labelY: s.labelY * SCALE, hitR: s.hitR });
+  });
+
+  buildContactShadow();
+  buildLamps();          // 夜灯
+  bindAnchors();
+  setNight(night);
+  const loadingEl = document.getElementById('loading');
+  if (loadingEl) __finishLoad(loadingEl);
+}, p => { __updateLoadProgress(p); }, err => {
+  __failLoad(document.getElementById('loading'));
+  const el = document.getElementById('loading');
+  if (el) el.textContent = '模型载入失败：' + (err && err.message ? err.message : err);
+});
+
+function buildContactShadow() {
+  const s = 256;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = s;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(s / 2, s / 2, s * 0.18, s / 2, s / 2, s * 0.5);
+  g.addColorStop(0, 'rgba(90,72,50,0.55)');
+  g.addColorStop(0.55, 'rgba(90,72,50,0.22)');
+  g.addColorStop(1, 'rgba(90,72,50,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding;
+  const plane = new THREE.Mesh(
+    new THREE.PlaneGeometry(150, 150),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.9 })
+  );
+  plane.rotation.x = -Math.PI / 2;
+  plane.position.y = 0.4;
+  scene.add(plane);
+}
+
+/* ---------------- ③ 地标 ---------------- */
+const SITES = [
+  { key: 'yantai_park', name: '烟台山公园', tag: '山顶公园 · 俯瞰闽江', x:  -0.014, z:  -0.202, y: 0.227, labelY: 0.257, hitR: 24 },
+  { key: 'xilin', name: '西林小筑', tag: '近代民居 · 红砖洋楼', x:  -0.052, z:   0.025, y: 0.176, labelY: 0.200, hitR: 22 },
+  { key: 'haiguan', name: '闽海关税务司官邸', tag: '海关遗存 · 英式官邸', x:   0.207, z:   0.055, y: 0.145, labelY: 0.169, hitR: 24 },
+  { key: 'street', name: '烟台山商业漫步街区', tag: '文创街区 · 红砖骑楼', x:  -0.045, z:   0.301, y: 0.129, labelY: 0.153, hitR: 30 },
+  { key: 'church', name: '石厝教堂', tag: '百年教堂 · 花岗石厝', x:   0.213, z:   0.277, y: 0.121, labelY: 0.145, hitR: 22 },
+];
+
+const DESC = {
+  yantai_park: '烟台山公园坐落于福州仓山烟台山顶，是登高俯瞰闽江与福州古城的绝佳之处。园内林木葱郁、曲径通幽，山顶的白色牌坊成为烟台山的标志性景观。近代以来，烟台山是福州对外开放的重要窗口，公园与周边的万国建筑群共同见证了这座城市中西交融的百年历程。',
+  xilin: '西林小筑是烟台山历史风貌区内典型的近代民居建筑，红砖外墙、西式拱窗，将闽派传统与西洋风格巧妙融合。它见证了烟台山作为"万国建筑博物馆"的多元文化积淀，如今与周边的文艺小店、创意空间一道，成为体验烟台山慢生活的必访之地。',
+  haiguan: '闽海关税务司官邸是福州近代海关历史的重要遗存，建于十九世纪末，为英式风格的两层建筑，白色外墙配红色拱窗，外廊环绕、庄重典雅。它记录了福州作为近代通商口岸的开放历程，是烟台山万国建筑群中最具代表性的官邸建筑之一。',
+  street: '烟台山商业漫步街区以红砖建筑群与骑楼街巷为特色，汇聚文创小店、咖啡馆与艺术空间。街区完整保留了近代历史风貌，又注入了蓬勃的现代文艺活力，是福州最具人气的城市漫游目的地。漫步其间，斑驳砖墙与潮流店铺交相辉映，时光交错的质感令人流连。',
+  church: '石厝教堂是福州现存最古老的基督教教堂之一，建于十九世纪中期，以花岗岩砌筑、哥特式尖拱门窗为特色，被福州人亲切地称为"石厝"。它静静伫立在烟台山的葱郁林木之间，古朴而庄重，是中西宗教文化交流的重要见证，也是烟台山最具辨识度的历史建筑之一。',
+};
+
+const labelLayer = document.getElementById('labels') || (() => {
+  const d = document.createElement('div'); d.id = 'labels'; document.body.appendChild(d); return d;
+})();
+
+SITES.forEach(s => {
+  const el = document.createElement('div');
+  el.className = 'label';
+  el.textContent = s.name;
+  el.onclick = () => focusSite(s.key);   // 点击场景名字：弹介绍 + 智能聚焦
+  labelLayer.appendChild(el);
+  s.el = el;
+});
+
+const poiNav = document.getElementById('poiNav');
+SITES.forEach(s => {
+  const b = document.createElement('button');
+  b.className = 'pill';
+  b.textContent = s.name;
+  b.dataset.key = s.key;
+  b.onclick = () => focusSite(s.key);    // 底部名字栏：同步聚焦效果
+  poiNav.appendChild(b);
+});
+
+/* ---------------- ④ 交互 ---------------- */
+const v3 = new THREE.Vector3();
+function updateLabels() {
+  SITES.forEach(s => {
+    if (!s.anchor) return;
+    v3.copy(s.anchor).project(camera);
+    const behind = v3.z > 1;
+    s.el.style.left = (v3.x * 0.5 + 0.5) * window.innerWidth + 'px';
+    s.el.style.top = (-v3.y * 0.5 + 0.5) * window.innerHeight + 'px';
+    s.el.style.visibility = behind ? 'hidden' : 'visible';
+    s.el.style.pointerEvents = behind ? 'none' : 'auto';
+  });
+}
+
+function bindAnchors() {
+  SITES.forEach((s, i) => {
+    s.anchor = anchors[i] ? anchors[i].pos.clone() : null;
+    if (s.anchor) s.anchor.y = anchors[i].labelY;
+  });
+}
+
+/* ---- 卡片：打开 / 收藏 / 拖动 ---- */
+const card = document.getElementById('card');
+const cardHead = document.getElementById('cardHead');
+const cardStar = document.getElementById('cardStar');
+let activeKey = null;
+
+const FAV_KEY = 'sxh_fav_v1';
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { favs = []; }
+
+function syncStar() {
+  const on = favs.includes(activeKey);
+  cardStar.classList.toggle('faved', on);
+  cardStar.textContent = on ? '★' : '☆';
+}
+cardStar.onclick = e => {
+  e.stopPropagation();
+  if (!activeKey) return;
+  const i = favs.indexOf(activeKey);
+  if (i >= 0) favs.splice(i, 1); else favs.push(activeKey);
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (err) {}
+  syncStar();
+};
+
+function openCard(key) {
+  const s = SITES.find(v => v.key === key);
+  if (!s) return;
+  activeKey = key;
+  document.getElementById('cardTitle').textContent = s.name;
+  document.getElementById('cardTag').textContent = s.tag;
+  document.getElementById('cardDesc').textContent = DESC[key] || '';
+  card.classList.add('show');
+  syncStar();
+  document.querySelectorAll('.poi-nav .pill').forEach(b => b.classList.toggle('on', b.dataset.key === key));
+}
+function closeCard() {
+  card.classList.remove('show');
+  document.querySelectorAll('.poi-nav .pill').forEach(b => b.classList.remove('on'));
+}
+document.getElementById('cardClose').onclick = closeCard;
+
+// 拖动：按住标题栏，改成 left/top 定位后再跟随指针
+let drag = null;
+cardHead.addEventListener('pointerdown', e => {
+  if (e.target.closest('.icon-btn')) return;
+  const r = card.getBoundingClientRect();
+  drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+  card.style.left = r.left + 'px';
+  card.style.top = r.top + 'px';
+  card.style.right = 'auto';
+  card.style.marginTop = '0';
+  card.style.transition = 'none';
+  cardHead.setPointerCapture(e.pointerId);
+});
+cardHead.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const w = card.offsetWidth, h = card.offsetHeight;
+  let x = e.clientX - drag.dx;
+  let y = e.clientY - drag.dy;
+  x = Math.max(8, Math.min(window.innerWidth - w - 8, x));
+  y = Math.max(8, Math.min(window.innerHeight - h - 8, y));
+  card.style.left = x + 'px';
+  card.style.top = y + 'px';
+});
+cardHead.addEventListener('pointerup', e => {
+  drag = null;
+  card.style.transition = '';
+});
+
+/* ---- 飞行 ---- */
+let fly = null;
+function flyTo(pos, target, ms = 1100) {
+  fly = { from: camera.position.clone(), to: pos.clone(),
+          tFrom: controls.target.clone(), tTo: target.clone(),
+          start: performance.now(), ms };
+}
+/* 点击场景名字 / 底部名字栏 / 模型：弹介绍并智能聚焦到对应建筑
+   不改变当前的自动旋转 / 播放状态，保持原有环绕节奏 */
+// 各景点正面完整展示机位（世界坐标；低角度、正对建筑立面）
+const VIEW = {
+  yantai_park: { pos: [ -2, 38,  38], tgt: [ -1, 15, -21] },
+  xilin: { pos: [  5, 34,  42], tgt: [ -5, 12,   3] },
+  haiguan: { pos: [ 31, 31,  46], tgt: [ 21, 10,   6] },
+  street: { pos: [  6, 28,  65], tgt: [ -5,  9,  31] },
+  church: { pos: [ 32, 28,  62], tgt: [ 22,  9,  28] },
+};
+function focusSite(key) {
+  const s = SITES.find(v => v.key === key);
+  if (!s) return;
+  openCard(key);
+  if (!s.anchor) return;                 // 模型尚未载入时只弹介绍
+  if (walking) exitWalk();
+  const v = VIEW[key];
+  if (v) {
+    flyTo(new THREE.Vector3(v.pos[0], v.pos[1], v.pos[2]),
+          new THREE.Vector3(v.tgt[0], v.tgt[1], v.tgt[2]), 1100);
+  } else {
+    flyTo(new THREE.Vector3(s.anchor.x + 34, s.anchor.y + 26, s.anchor.z + 46),
+          new THREE.Vector3(s.anchor.x, s.anchor.y * 0.5, s.anchor.z), 1100);
+  }
+}
+
+/* ---- 点模型 ---- */
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downPos = null;
+canvas.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+canvas.addEventListener('pointerup', e => {
+  if (!downPos || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+  if (!modelRoot) return;
+  pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+  pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObject(modelRoot, true);
+  if (!hits.length) return;
+  const p = hits[0].point;
+  let best = null, bd = Infinity;
+  anchors.forEach(a => {
+    const d = a.pos.distanceTo(p);
+    if (d < bd) { bd = d; best = a; }
+  });
+  if (best && bd < (best.hitR || 26)) focusSite(best.key);
+});
+
+/* ---------------- ⑤ 昼夜与夜灯 ---------------- */
+let night = false;
+const btnNight = document.getElementById('btnNight');
+const btnDay = document.getElementById('btnDay');
+btnNight.onclick = () => setNight(true);
+btnDay.onclick = () => setNight(false);
+
+const lamps = [];          // {light, core, halo, power}
+let lampGroup = null;
+let lampPower = 0;         // 0=白天 1=夜，逐帧过渡
+
+function makeGlowTexture() {
+  const s = 128;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = s;
+  const ctx = cv.getContext('2d');
+  const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  g.addColorStop(0, 'rgba(255,226,170,1)');
+  g.addColorStop(0.25, 'rgba(255,190,110,0.55)');
+  g.addColorStop(0.6, 'rgba(255,160,80,0.16)');
+  g.addColorStop(1, 'rgba(255,150,70,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(cv);
+  t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+
+// 灯火位置与强度（世界坐标；取自各地标的锚点 + 两厢）
+function buildLamps() {
+  const tex = makeGlowTexture();
+  const spots = [
+    { x:  -1, z: -21, y: 16, power: 1.0 },  // 烟台山公园
+    { x:  -5, z:   3, y: 12, power: 1.0 },  // 西林小筑
+    { x:  21, z:   6, y: 11, power: 1.0 },  // 闽海关税务司官邸
+    { x:  -5, z:  31, y:  9, power: 1.0 },  // 烟台山商业漫步街区
+    { x:  22, z:  28, y: 10, power: 1.0 },  // 石厝教堂
+  ];const group = new THREE.Group();
+  group.name = 'lamps';
+  group.visible = false;          // 白天不参与渲染，省灯光开销
+  scene.add(group);
+  lampGroup = group;
+
+  spots.forEach(s => {
+    const light = new THREE.PointLight(0xffb266, 0, 78, 1.3);
+    light.position.set(s.x, s.y + 9, s.z);
+    group.add(light);
+
+    const core = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, color: 0xffd39a, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    core.scale.setScalar(4.2);
+    core.position.set(s.x, s.y - 2, s.z);
+    group.add(core);
+
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tex, color: 0xffa860, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    halo.scale.setScalar(20);
+    halo.position.set(s.x, s.y - 1, s.z);
+    group.add(halo);
+
+    lamps.push({ light, core, halo, power: s.power });
+  });
+}
+
+function setNight(on) {
+  night = on;
+  document.body.classList.toggle('night', on);
+  if (on) {
+    scene.background.copy(BG_NIGHT);
+    scene.fog.color.copy(BG_NIGHT);
+    hemi.intensity = 0.26; hemi.color.set('#8ea9c8'); hemi.groundColor.set('#22282c');
+    sun.intensity = 0.14;  sun.color.set('#9dbcdd');
+  } else {
+    scene.background.copy(BG_DAY);
+    scene.fog.color.copy(BG_DAY);
+    hemi.intensity = 0.72; hemi.color.set('#ffffff'); hemi.groundColor.set('#cbb89e');
+    sun.intensity = 0.62;  sun.color.set('#fff4e0');
+  }
+  btnDay.classList.toggle('on', !on);
+  btnNight.classList.toggle('on', on);
+  if (modelRoot) {
+    modelRoot.traverse(o => {
+      if (o.isMesh && o.material && o.material.color) {
+        if (on) o.material.color.setRGB(0.30, 0.36, 0.50);
+        else o.material.color.setRGB(1, 1, 1);
+      }
+    });
+  }
+  // 灯火交给逐帧过渡，不在这里硬切
+}
+setNight(false);
+
+// 灯火平滑过渡（每帧都算，量很小）
+function updateLamps(dt) {
+  const target = night ? 1 : 0;
+  lampPower += (target - lampPower) * Math.min(1, dt * 3.2);
+  if (Math.abs(target - lampPower) < 0.002) lampPower = target;
+
+  const on = lampPower > 0.012;
+  if (lampGroup) lampGroup.visible = on;
+  if (!on) return;
+
+  const K = window.LAMP_K || 1.5;      // 亮度总控（three 的衰减是 clamp 而不是平方反比）
+  lamps.forEach(o => {
+    const p = lampPower * o.power;
+    o.light.intensity = K * p;
+    o.core.material.opacity = 0.55 * p;
+    o.halo.material.opacity = 0.24 * p;
+  });
+}
+
+/* ---------------- 自转 / 全景 / 第一视角 ---------------- */
+const btnPause = document.getElementById('btnPause');
+btnPause.onclick = () => {
+  controls.autoRotate = !controls.autoRotate;
+  btnPause.textContent = controls.autoRotate ? '⏸ 暂停' : '▶ 播放';
+};
+
+const HOME = { pos: new THREE.Vector3(40, 106, 172), target: new THREE.Vector3(2, -1, -6) };
+document.getElementById('btnReset').onclick = () => {
+  exitWalk();
+  controls.autoRotate = true;
+  btnPause.textContent = '⏸ 暂停';
+  flyTo(HOME.pos, HOME.target, 900);
+};
+
+const btnWalk = document.getElementById('btnWalk');
+let walking = false, yaw = 0, pitch = 0, dragging = false;
+const keys = {};
+const EYE = 4.2;
+let groundY = 12, groundTimer = 0;
+
+const downRay = new THREE.Raycaster();
+const DOWN = new THREE.Vector3(0, -1, 0);
+function sampleGround() {
+  if (!modelRoot) return;
+  downRay.set(new THREE.Vector3(camera.position.x, 400, camera.position.z), DOWN);
+  const hit = downRay.intersectObject(modelRoot, true);
+  if (hit.length) groundY = hit[0].point.y;
+}
+
+function enterWalk() {
+  walking = true;
+  controls.enabled = false;
+  controls.autoRotate = false;
+  btnPause.textContent = '▶ 播放';
+  camera.position.set(-18, 10, 54);
+  yaw = -0.37; pitch = -0.02;
+  camera.fov = 66; camera.updateProjectionMatrix();
+  btnWalk.textContent = '✕ 退出漫游';
+  document.body.style.cursor = 'grab';
+  closeCard();
+  sampleGround();
+  camera.position.y = groundY + EYE;
+}
+function exitWalk() {
+  if (!walking) return;
+  walking = false;
+  controls.enabled = true;
+  camera.fov = 30; camera.updateProjectionMatrix();
+  btnWalk.textContent = '🚶 漫步鼓山';
+  document.body.style.cursor = '';
+}
+btnWalk.onclick = () => (walking ? exitWalk() : enterWalk());
+
+canvas.addEventListener('pointerdown', () => { if (walking) { dragging = true; document.body.style.cursor = 'grabbing'; } });
+window.addEventListener('pointerup', () => { dragging = false; if (walking) document.body.style.cursor = 'grab'; });
+window.addEventListener('pointermove', e => {
+  if (!walking || !dragging) return;
+  yaw -= e.movementX * 0.0035;
+  pitch = Math.max(-0.5, Math.min(0.35, pitch - e.movementY * 0.0025));
+});
+window.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === 'Escape') exitWalk();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+function updateWalk(dt) {
+  if (!walking) return;
+  const speed = 26 * dt;
+  const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  const move = new THREE.Vector3();
+  if (keys['w'] || keys['arrowup'])    move.add(fwd);
+  if (keys['s'] || keys['arrowdown'])  move.sub(fwd);
+  if (keys['a'] || keys['arrowleft'])  move.sub(right);
+  if (keys['d'] || keys['arrowright']) move.add(right);
+  if (move.lengthSq() > 0) camera.position.addScaledVector(move.normalize(), speed);
+  const r = Math.hypot(camera.position.x / 52, camera.position.z / 58);
+  if (r > 0.94) { camera.position.x *= 0.94 / r; camera.position.z *= 0.94 / r; }
+  groundTimer += dt;
+  if (groundTimer > 0.12) { groundTimer = 0; sampleGround(); }
+  const wantY = groundY + EYE;
+  camera.position.y += (wantY - camera.position.y) * Math.min(1, dt * 6);
+  const dir = new THREE.Vector3(
+    -Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)
+  );
+  camera.lookAt(camera.position.clone().add(dir));
+}
+
+/* ---------------- 渲染循环 ---------------- */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (fly) {
+    const k = Math.min(1, (performance.now() - fly.start) / fly.ms);
+    const e = 1 - Math.pow(1 - k, 3);
+    camera.position.lerpVectors(fly.from, fly.to, e);
+    controls.target.lerpVectors(fly.tFrom, fly.tTo, e);
+    if (k >= 1) fly = null;
+  }
+
+  updateWalk(dt);
+  updateLamps(dt);
+  if (controls.enabled) controls.update();
+  updateLabels();
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+
+<script>
+(function(){
+  var s=document.querySelectorAll('#loadBg .load-slide');
+  if(!s.length) return;
+  var i=0; s[0].classList.add('on');
+  var t=setInterval(function(){
+    if(!document.getElementById('loading')){ clearInterval(t); return; }
+    s[i].classList.remove('on'); i=(i+1)%s.length; s[i].classList.add('on');
+  },3200);
+})();
+</script>
+</body></html>

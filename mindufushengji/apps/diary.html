@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闽都八景 · 个人打卡空间</title>
+<style>
+/* ============================================================
+   闽都八景 · 个人打卡空间  —— 国风宣纸手账风格
+   设计变量 / 全局基础样式
+   ============================================================ */
+:root{
+  --paper:#f6efe1;          /* 宣纸底色 */
+  --paper-2:#fbf6ea;        /* 更浅纸面 */
+  --card:#fffdf7;           /* 卡片纸白 */
+  --ink:#3b2f22;            /* 主墨色 */
+  --ink-2:#6f5f49;          /* 次墨色 */
+  --ink-3:#9c8b72;          /* 浅墨灰 */
+  --brown:#8a5a33;          /* 棕褐主色 */
+  --brown-deep:#6b4423;     /* 深棕 */
+  --brown-line:#dcc8a4;     /* 描边浅棕 */
+  --red:#b3402f;            /* 印章朱红 */
+  --red-deep:#93301f;
+  --green:#5c7a55;          /* 墨绿点缀 */
+  --gold:#c79a4b;           /* 赭金 */
+  --shadow:0 10px 30px rgba(107,68,35,.10);
+  --shadow-sm:0 4px 14px rgba(107,68,35,.08);
+  --radius:16px;
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--serif);
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cpath d='M70 12c11 20 11 38 0 56-11-18-11-36 0-56z' fill='%23c9b48f' opacity='.07'/%3E%3Ccircle cx='20' cy='110' r='14' fill='%23c9b48f' opacity='.05'/%3E%3C/svg%3E");
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block;max-width:100%;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink);}
+::selection{background:rgba(179,64,47,.18);}
+.hidden{display:none !important;}
+
+/* ---------- 顶部导航 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(246,239,225,.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--brown-line);
+}
+.topbar-inner{
+  max-width:1000px;margin:0 auto;padding:10px 18px;
+  display:flex;align-items:center;gap:18px;
+}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:pointer;}
+/* 新品牌角标：矢量红章 + 宋体标题 + 清晰小字（替代低清位图，任意缩放不糊），桌面高约 38px */
+.brand-mark{display:inline-flex;align-items:center;gap:9px;height:38px;flex-shrink:0;}
+.brand-seal{
+  position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:9px;
+  border:2.4px solid var(--red);
+  background:linear-gradient(155deg,#fdf7ea 0%,#f5e8cf 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transform:rotate(-3deg);
+  box-shadow:0 1px 2px rgba(107,68,35,.20),inset 0 0 0 1px rgba(179,64,47,.16);
+}
+.bs-line{font-family:var(--kai);font-weight:700;line-height:1;letter-spacing:1px;}
+.bs-top{font-size:12px;color:#b06a58;}
+.bs-bottom{font-size:13.5px;color:var(--red);}
+.brand-text{display:flex;flex-direction:column;justify-content:center;line-height:1.05;}
+.brand-name{
+  font-family:var(--serif);font-size:20px;font-weight:700;color:var(--brown-deep);
+  letter-spacing:4px;margin-right:-4px;line-height:1.1;white-space:nowrap;
+}
+.brand-sub{
+  margin-top:3px;font-family:var(--serif);font-size:10px;color:var(--ink-3);
+  letter-spacing:2.4px;margin-right:-2.4px;line-height:1;white-space:nowrap;
+}
+.nav-tabs{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{
+  padding:7px 15px;border-radius:999px;font-size:15px;color:var(--ink-2);
+  white-space:nowrap;transition:.2s;letter-spacing:1px;
+}
+.nav-tab:hover{background:rgba(138,90,51,.10);color:var(--brown-deep);}
+.nav-tab.active{background:var(--brown-deep);color:#fbf3e2;box-shadow:var(--shadow-sm);}
+.nav-compose{
+  flex-shrink:0;padding:8px 16px;border-radius:999px;font-size:14px;
+  background:var(--red);color:#fdf6e8;letter-spacing:1px;
+  box-shadow:0 4px 12px rgba(179,64,47,.28);transition:.2s;
+}
+.nav-compose:hover{background:var(--red-deep);transform:translateY(-1px);}
+
+/* ---------- 主容器 ---------- */
+.main{max-width:1000px;margin:0 auto;padding:22px 18px 80px;}
+.page{animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+/* ---------- 个人主页封面 ---------- */
+.profile-cover{
+  position:relative;border-radius:var(--radius);overflow:hidden;
+  height:230px;box-shadow:var(--shadow);border:1px solid var(--brown-line);
+  background:linear-gradient(120deg,#e9dcc2,#f3ead6);
+}
+.profile-cover img{width:100%;height:100%;object-fit:cover;}
+.profile-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(246,239,225,.05) 40%,rgba(59,47,34,.32) 100%);}
+.cover-edit{
+  position:absolute;right:12px;bottom:12px;z-index:2;
+  font-size:12.5px;color:#fdf6e8;background:rgba(59,47,34,.55);
+  padding:5px 12px;border-radius:999px;backdrop-filter:blur(4px);
+}
+.profile-card{
+  position:relative;margin:-52px 18px 0;background:var(--card);
+  border:1px solid var(--brown-line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:0 24px 20px;
+}
+.profile-avatar{
+  width:96px;height:96px;border-radius:50%;object-fit:cover;
+  background:var(--paper-2);
+}
+/* 头像竹枝环包裹层：环尺寸约为头像盒的 120%，由 .avatar-ring 统一控制 */
+.ring-profile{width:116px;height:116px;margin-top:-58px;}
+.ring-profile > img{width:92px;height:92px;}
+.profile-info{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin-top:8px;}
+.profile-name{font-size:25px;font-weight:700;color:var(--brown-deep);letter-spacing:2px;}
+.profile-sign{color:var(--ink-2);font-size:14.5px;margin-top:2px;}
+.profile-badge{
+  margin-left:auto;font-size:12.5px;color:var(--green);
+  border:1px solid rgba(92,122,85,.4);background:rgba(92,122,85,.08);
+  padding:4px 12px;border-radius:999px;letter-spacing:1px;
+}
+.profile-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px;border-top:1px dashed var(--brown-line);padding-top:16px;}
+.pstat{text-align:center;}
+.pstat b{display:block;font-size:23px;color:var(--red);font-family:var(--kai);}
+.pstat span{font-size:13px;color:var(--ink-3);letter-spacing:1px;}
+
+/* ---------- 通用卡片 / 标题 ---------- */
+.section-title{
+  display:flex;align-items:center;gap:12px;margin:30px 4px 16px;
+}
+.section-title h2{font-size:21px;color:var(--brown-deep);letter-spacing:3px;}
+.section-title .line{flex:1;height:1px;background:linear-gradient(90deg,var(--brown-line),transparent);}
+.section-title .sub{font-size:12.5px;color:var(--ink-3);letter-spacing:2px;}
+.card{
+  background:var(--card);border:1px solid var(--brown-line);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+}
+
+/* ---------- 发布入口（朋友圈顶部） ---------- */
+.compose-entry{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;margin-top:22px;}
+.compose-entry .mini-avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--brown-line);}
+.compose-entry .entry-box{
+  flex:1;background:var(--paper-2);border:1px dashed var(--brown-line);
+  border-radius:12px;padding:12px 16px;color:var(--ink-3);font-size:15px;
+  transition:.2s;text-align:left;
+}
+.compose-entry .entry-box:hover{border-color:var(--brown);color:var(--brown-deep);background:#fdf8ec;}
+.compose-entry .entry-btn{
+  align-self:center;background:var(--brown-deep);color:#fbf3e2;
+  padding:9px 20px;border-radius:999px;font-size:14.5px;letter-spacing:1px;transition:.2s;
+}
+.compose-entry .entry-btn:hover{background:var(--red);}
+
+/* ---------- 筛选栏 ---------- */
+.filter-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 2px 6px;}
+.filter-bar select,.filter-bar input{
+  background:var(--card);border:1px solid var(--brown-line);border-radius:10px;
+  padding:8px 12px;font-size:14px;color:var(--ink-2);outline:none;
+}
+.filter-bar select:focus,.filter-bar input:focus{border-color:var(--brown);}
+.filter-bar input{flex:1;min-width:150px;}
+.filter-bar .reset-btn{font-size:13.5px;color:var(--red);padding:8px 12px;border-radius:10px;}
+.filter-bar .reset-btn:hover{background:rgba(179,64,47,.08);}
+
+/* ---------- 朋友圈式动态卡片 ---------- */
+.feed{margin-top:14px;display:flex;flex-direction:column;gap:18px;}
+.post-card{display:flex;gap:14px;padding:20px 22px;animation:fadeUp .3s ease;}
+.post-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--brown-line);background:var(--paper-2);}
+.post-body{flex:1;min-width:0;}
+.post-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px;}
+.post-loc{font-size:14.5px;font-weight:700;color:var(--brown-deep);letter-spacing:1px;}
+.tag-chip{
+  font-size:12.5px;padding:2px 10px;border-radius:999px;letter-spacing:.5px;
+  background:var(--paper-2);border:1px solid var(--brown-line);color:var(--ink-2);
+}
+.tag-chip.weather{border-color:#bcd0c4;color:var(--green);background:rgba(92,122,85,.08);}
+.tag-chip.mood{border-color:#e3cfa6;color:#9a7428;background:rgba(199,154,75,.10);}
+.tag-chip.type-checkin{border-color:#e0b3aa;color:var(--red);background:rgba(179,64,47,.08);}
+.post-content{font-size:15.5px;color:var(--ink);white-space:pre-wrap;word-break:break-word;}
+.post-content.clamped{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+.expand-btn{color:var(--brown);font-size:13.5px;margin-top:4px;}
+.expand-btn:hover{text-decoration:underline;}
+.img-grid{display:grid;gap:7px;margin-top:12px;}
+.img-grid.g1{grid-template-columns:minmax(0,320px);}
+.img-grid.g2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:430px;}
+.img-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.img-grid.g4{grid-template-columns:repeat(2,minmax(0,1fr));max-width:430px;}
+.img-grid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;cursor:zoom-in;border:1px solid var(--brown-line);transition:.2s;}
+.img-grid.g1 img{aspect-ratio:4/3;}
+.img-grid img:hover{transform:scale(1.015);box-shadow:var(--shadow-sm);}
+.post-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:11px;border-top:1px dashed var(--brown-line);}
+.post-time{font-size:12.8px;color:var(--ink-3);letter-spacing:.5px;}
+.post-actions{display:flex;gap:4px;}
+.post-actions button{font-size:13px;color:var(--ink-3);padding:4px 11px;border-radius:8px;transition:.18s;}
+.post-actions button:hover{background:var(--paper-2);color:var(--brown-deep);}
+.post-actions button.danger:hover{color:var(--red);background:rgba(179,64,47,.08);}
+.pin-flag{font-size:12px;color:var(--gold);margin-left:6px;}
+
+/* ---------- 空状态 ---------- */
+.empty{text-align:center;padding:60px 20px;color:var(--ink-3);}
+.empty .empty-seal{
+  width:74px;height:74px;margin:0 auto 16px;border-radius:16px;
+  border:2px dashed var(--brown-line);display:flex;align-items:center;justify-content:center;
+  font-family:var(--kai);font-size:34px;color:var(--brown-line);
+}
+.empty p{font-size:15px;margin-bottom:18px;}
+.empty .btn-primary{display:inline-block;}
+
+/* ---------- 按钮 ---------- */
+.btn-primary{
+  background:var(--brown-deep);color:#fbf3e2;padding:10px 24px;border-radius:11px;
+  font-size:15px;letter-spacing:2px;box-shadow:var(--shadow-sm);transition:.2s;
+}
+.btn-primary:hover{background:var(--red);transform:translateY(-1px);}
+.btn-ghost{
+  background:var(--card);color:var(--brown-deep);border:1px solid var(--brown-line);
+  padding:10px 22px;border-radius:11px;font-size:15px;letter-spacing:1px;transition:.2s;
+}
+.btn-ghost:hover{border-color:var(--brown);background:var(--paper-2);}
+.btn-danger{background:var(--red);color:#fdf6e8;padding:10px 22px;border-radius:11px;font-size:15px;letter-spacing:1px;}
+.btn-danger:hover{background:var(--red-deep);}
+.btn-sm{padding:6px 14px;font-size:13.5px;border-radius:9px;}
+
+/* ---------- 八景网格 ---------- */
+.spot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.spot-card{
+  background:var(--card);border:1px solid var(--brown-line);border-radius:var(--radius);
+  overflow:hidden;box-shadow:var(--shadow-sm);transition:.25s;cursor:pointer;display:flex;flex-direction:column;
+}
+.spot-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--brown);}
+.spot-tile{
+  height:128px;position:relative;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#efe3cb,#e3d3b4);
+  border-bottom:1px solid var(--brown-line);overflow:hidden;
+}
+.spot-tile .big-char{font-family:var(--kai);font-size:58px;color:rgba(107,68,35,.55);font-weight:700;}
+.spot-tile .tile-mountain{position:absolute;bottom:0;left:0;right:0;opacity:.35;}
+/* 实景封面图：铺满扁框，状态胶囊浮于图上 */
+.spot-tile .spot-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;}
+.spot-tile .spot-status{z-index:2;}
+/* 逐张取景定位（卡片扁框与详情方图共用，按截图微调，保留建筑主体） */
+.spot-tile[data-spot="minjiangzhixin"] .spot-img{object-position:50% 45%;}
+.spot-tile[data-spot="sanfangqixiang"] .spot-img{object-position:72% 42%;}
+.spot-tile[data-spot="yushanbaita"] .spot-img{object-position:62% 45%;}
+.spot-tile[data-spot="shangxiahang"] .spot-img{object-position:55% 62%;}
+.spot-tile[data-spot="yantaishan"] .spot-img{object-position:62% 55%;}
+.spot-tile[data-spot="hualinsi"] .spot-img{object-position:66% 50%;}
+.spot-tile[data-spot="xichansi"] .spot-img{object-position:70% 48%;}
+.spot-tile[data-spot="gushanyongquansi"] .spot-img{object-position:32% 62%;}
+.spot-status{
+  position:absolute;top:10px;right:10px;font-size:12px;padding:3px 10px;border-radius:999px;
+  background:rgba(255,253,247,.9);color:var(--ink-3);border:1px solid var(--brown-line);
+}
+.spot-status.done{color:#fdf6e8;background:var(--red);border-color:var(--red);}
+.spot-body{padding:14px 15px 16px;flex:1;display:flex;flex-direction:column;}
+.spot-body h3{font-size:18px;color:var(--brown-deep);letter-spacing:2px;}
+.spot-body .tagline{font-size:12.8px;color:var(--ink-3);margin:3px 0 8px;letter-spacing:1px;}
+.spot-body p{font-size:13.5px;color:var(--ink-2);flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.spot-foot{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;row-gap:4px;}
+.spot-foot .date{font-size:12px;color:var(--ink-3);white-space:nowrap;}
+.spot-foot .go{font-size:13px;color:var(--red);letter-spacing:1px;white-space:nowrap;margin-left:auto;}
+
+/* ---------- 图鉴印章墙 ---------- */
+.gallery-progress{padding:22px 26px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+.progress-ring{
+  width:96px;height:96px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:conic-gradient(var(--red) calc(var(--p)*1%),var(--paper-2) 0);
+  position:relative;
+}
+.progress-ring::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--card);}
+.progress-ring b{position:relative;font-size:24px;color:var(--red);font-family:var(--kai);}
+.progress-ring span{position:relative;font-size:11.5px;color:var(--ink-3);}
+.progress-text h3{font-size:19px;color:var(--brown-deep);letter-spacing:2px;}
+.progress-text p{font-size:14px;color:var(--ink-2);margin-top:4px;}
+.seal-wall{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px;}
+.seal-item{
+  background:var(--card);border:1px solid var(--brown-line);border-radius:var(--radius);
+  padding:0 14px 16px;text-align:center;box-shadow:var(--shadow-sm);
+  overflow:hidden;position:relative;
+}
+/* 外卡顶部实景封面横幅：图取 SPOT_IMG，顶部圆角随卡片 overflow:hidden 裁切 */
+.seal-cover{position:relative;width:100%;height:132px;overflow:hidden;background:var(--paper-2);}
+.seal-cover > img{width:100%;height:100%;object-fit:cover;display:block;}
+.seal-cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(250,244,232,0) 52%,rgba(255,253,247,.62) 100%);}
+.seal-cover-fallback{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-family:var(--kai);font-size:40px;color:var(--brown-line);}
+/* 小方框：独立图片篆刻印章，叠在封面右下角；JPEG 自带红框与白底，容器不再描边 */
+.seal-stamp{
+  position:absolute;right:12px;bottom:12px;z-index:2;
+  width:74px;height:74px;padding:0;border-radius:10px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:#ffffff;
+  box-shadow:0 3px 10px rgba(120,40,30,.24);
+  transform:rotate(-4deg);
+}
+.seal-stamp-img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;}
+/* 旧竖排文字规则保留但不再输出（SEAL_TEXT 仅作 alt/兜底） */
+.seal-stamp .seal-col{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.04;font-weight:700;font-size:19px;letter-spacing:1px;}
+.seal-stamp .seal-col span{display:block;}
+.seal-stamp.seal-stamp--5 .seal-col{font-size:15px;letter-spacing:0;}
+/* 未打卡：外封面图与红章整体淡化（印章仍为红色，只是变淡） */
+.seal-item:not(.done) .seal-cover > img{opacity:.58;filter:grayscale(.55);}
+.seal-item:not(.done) .seal-stamp{opacity:.5;}
+/* 已打卡：封面恢复鲜艳、印章鲜红，并播放盖印入场动画（仅 done 播） */
+.seal-item.done .seal-cover > img{opacity:1;filter:none;}
+.seal-item.done .seal-stamp{opacity:1;animation:stampIn .5s cubic-bezier(.2,1.4,.4,1);}
+@keyframes stampIn{0%{transform:rotate(-18deg) scale(1.8);opacity:0;}60%{transform:rotate(-2deg) scale(.94);opacity:1;}100%{transform:rotate(-4deg) scale(1);}}
+.seal-item h4{font-size:16px;color:var(--brown-deep);letter-spacing:1.5px;margin-top:14px;}
+.seal-item .seal-date{font-size:12.5px;color:var(--ink-3);margin-top:3px;}
+.achievement-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px;}
+.ach-item{display:flex;gap:13px;align-items:center;padding:16px 18px;background:var(--card);border:1px solid var(--brown-line);border-radius:14px;}
+.ach-item.locked{opacity:.55;}
+.ach-icon{width:46px;height:46px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--paper-2);border:1px solid var(--brown-line);}
+.ach-item.unlocked .ach-icon{background:rgba(199,154,75,.16);border-color:var(--gold);}
+.ach-item h4{font-size:15.5px;color:var(--brown-deep);}
+.ach-item p{font-size:12.8px;color:var(--ink-3);}
+
+/* ---------- 统计页 ---------- */
+.stat-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat-card{padding:22px 18px;text-align:center;background:var(--card);border:1px solid var(--brown-line);border-radius:var(--radius);box-shadow:var(--shadow-sm);}
+.stat-card b{display:block;font-size:30px;color:var(--red);font-family:var(--kai);}
+.stat-card span{font-size:13.5px;color:var(--ink-3);letter-spacing:1px;}
+.chart-card{padding:22px 26px;margin-top:18px;}
+.chart-card h3{font-size:17px;color:var(--brown-deep);letter-spacing:2px;margin-bottom:16px;}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:11px;font-size:13.5px;}
+.bar-row .bar-label{width:86px;flex-shrink:0;color:var(--ink-2);text-align:right;}
+.bar-track{flex:1;height:14px;background:var(--paper-2);border-radius:999px;overflow:hidden;border:1px solid var(--brown-line);}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brown),var(--gold));transition:width .6s ease;}
+.bar-row .bar-num{width:34px;flex-shrink:0;color:var(--brown-deep);font-weight:700;}
+
+/* ---------- 设置页 ---------- */
+.settings-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;}
+.setting-card{padding:24px 26px;}
+.setting-card h3{font-size:17px;color:var(--brown-deep);letter-spacing:2px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px dashed var(--brown-line);}
+.form-row{margin-bottom:16px;}
+.form-row label{display:block;font-size:13.5px;color:var(--ink-2);margin-bottom:6px;letter-spacing:1px;}
+.form-row input[type=text],.form-row textarea,.form-row select,.form-row input[type=datetime-local]{
+  width:100%;background:var(--paper-2);border:1px solid var(--brown-line);border-radius:10px;
+  padding:10px 13px;outline:none;transition:.2s;
+}
+.form-row input:focus,.form-row textarea:focus,.form-row select:focus{border-color:var(--brown);background:#fffdf7;}
+.form-row textarea{resize:vertical;min-height:96px;}
+.avatar-upload-row{display:flex;align-items:center;gap:18px;}
+.avatar-upload-row img{width:72px;height:72px;}
+.cover-upload-row img{width:100%;height:110px;object-fit:cover;border-radius:12px;border:1px solid var(--brown-line);}
+.upload-hint{font-size:12.5px;color:var(--ink-3);margin-top:6px;}
+.data-btns{display:flex;flex-wrap:wrap;gap:10px;}
+.about-text{font-size:13.5px;color:var(--ink-2);line-height:1.9;}
+.about-text b{color:var(--brown-deep);}
+
+/* ---------- 弹窗 ---------- */
+.modal-overlay{
+  position:fixed;inset:0;z-index:100;background:rgba(59,47,34,.45);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  animation:fadeIn .2s ease;
+}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-box{
+  background:var(--paper-2);border:1px solid var(--brown-line);border-radius:18px;
+  width:100%;max-width:620px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(40,28,15,.35);
+  animation:popIn .25s cubic-bezier(.2,1.2,.4,1);
+}
+@keyframes popIn{from{transform:translateY(18px) scale(.97);opacity:0;}to{transform:none;opacity:1;}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--brown-line);position:sticky;top:0;background:var(--paper-2);z-index:2;}
+.modal-head h3{font-size:19px;color:var(--brown-deep);letter-spacing:2px;}
+.modal-close{width:32px;height:32px;border-radius:50%;font-size:18px;color:var(--ink-3);transition:.2s;}
+.modal-close:hover{background:rgba(179,64,47,.1);color:var(--red);}
+.modal-body{padding:22px 24px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid var(--brown-line);position:sticky;bottom:0;background:var(--paper-2);}
+.choice-row{display:flex;flex-wrap:wrap;gap:8px;}
+.choice-chip{
+  padding:7px 15px;border-radius:999px;font-size:13.5px;border:1px solid var(--brown-line);
+  background:var(--card);color:var(--ink-2);transition:.18s;
+}
+.choice-chip:hover{border-color:var(--brown);}
+.choice-chip.selected{background:var(--brown-deep);color:#fbf3e2;border-color:var(--brown-deep);}
+.choice-chip.spot.selected{background:var(--red);border-color:var(--red);}
+.upload-box{
+  border:1.5px dashed var(--brown-line);border-radius:12px;padding:20px;text-align:center;
+  color:var(--ink-3);font-size:14px;cursor:pointer;transition:.2s;background:var(--card);
+}
+.upload-box:hover{border-color:var(--brown);color:var(--brown-deep);background:#fdf8ec;}
+.upload-preview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;}
+.upload-preview .up-item{position:relative;aspect-ratio:1/1;}
+.upload-preview img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid var(--brown-line);}
+.upload-preview .up-del{
+  position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;
+  background:var(--red);color:#fff;font-size:13px;line-height:24px;text-align:center;box-shadow:var(--shadow-sm);
+}
+.checkin-photo-preview{margin-top:10px;}
+.checkin-photo-preview img{max-height:200px;border-radius:12px;border:1px solid var(--brown-line);}
+.spot-detail-hero{display:flex;gap:18px;align-items:center;margin-bottom:18px;}
+.spot-detail-hero .spot-tile{width:104px;height:104px;border-radius:14px;flex-shrink:0;border:1px solid var(--brown-line);}
+.spot-detail-hero .spot-tile .big-char{font-size:46px;}
+.spot-detail-hero h3{font-size:23px;color:var(--brown-deep);letter-spacing:3px;}
+.spot-detail-hero .tagline{color:var(--ink-3);font-size:13.5px;margin-top:3px;}
+.spot-desc{font-size:14.5px;color:var(--ink-2);margin-bottom:14px;}
+.highlight-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.highlight-list span{font-size:13px;background:var(--paper-2);border:1px solid var(--brown-line);padding:4px 13px;border-radius:999px;color:var(--brown-deep);}
+.checkin-info{background:var(--paper-2);border:1px solid var(--brown-line);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+.checkin-info .ci-row{font-size:13.8px;color:var(--ink-2);margin-bottom:5px;}
+.checkin-info .ci-row b{color:var(--brown-deep);}
+.checkin-info img{max-height:180px;border-radius:10px;margin-top:8px;border:1px solid var(--brown-line);}
+.related-posts{margin-top:16px;}
+.related-posts h4{font-size:15px;color:var(--brown-deep);letter-spacing:2px;margin-bottom:10px;}
+.related-item{padding:11px 0;border-bottom:1px dashed var(--brown-line);font-size:13.8px;}
+.related-item:last-child{border-bottom:none;}
+.related-item .rp-time{font-size:12px;color:var(--ink-3);margin-right:8px;}
+.related-item .rp-text{color:var(--ink-2);}
+.related-item button{float:right;font-size:12.5px;color:var(--red);}
+
+/* ---------- 图片灯箱 ---------- */
+.lightbox{position:fixed;inset:0;z-index:200;background:rgba(20,14,8,.92);display:flex;align-items:center;justify-content:center;}
+.lightbox img{max-width:92vw;max-height:86vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.lb-btn{position:absolute;color:#fdf6e8;font-size:30px;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;transition:.2s;}
+.lb-btn:hover{background:rgba(255,255,255,.25);}
+.lb-prev{left:18px;}.lb-next{right:18px;}
+.lb-close{top:16px;right:18px;font-size:26px;}
+.lb-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:#e8dcc4;font-size:14px;letter-spacing:2px;}
+
+/* ---------- Toast ---------- */
+.toast-wrap{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:10px;align-items:center;}
+.toast{
+  background:rgba(59,47,34,.94);color:#fbf3e2;padding:11px 22px;border-radius:999px;
+  font-size:14.5px;letter-spacing:1px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  animation:toastIn .3s ease;
+}
+.toast.success{background:rgba(92,122,85,.95);}
+.toast.error{background:rgba(179,64,47,.95);}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+/* ============================================================
+   国风边框系统（v2）：
+   1) 金色双线卷草矩形框 → 所有矩形面板（border-image 9-slice）
+   2) 祥云牌匾横框 → 主要按钮（两端祥云不拉伸，中间米白拉伸）
+   3) 开口竹枝环 → 头像外框（环叠加最上层、pointer-events:none）
+   所有图片均为 base64 内嵌占位符，由构建脚本替换为 data URI。
+   ============================================================ */
+:root{
+  --frame-panel:url("../images/d69a022d5e61f982.png");
+  --frame-btn:url("../images/5c082acb0d47dc19.png");
+  --frame-circle:url("../images/d36db6f584284a7b.png");
+}
+
+/* ---- 1) 矩形金框面板 ---- */
+.card,
+.spot-card,
+.stat-card,
+.modal-box,
+.comments-box{
+  border-style:solid;
+  border-width:30px;
+  border-image:var(--frame-panel) 110 / 30px stretch stretch;
+  border-color:var(--gold); /* 不支持 border-image 时的金色 fallback */
+}
+/* 评论区容器使用较细金框，避免与卡片外框过度堆叠 */
+.comments-box{
+  border-width:18px;
+  border-image:var(--frame-panel) 110 / 18px stretch stretch;
+  background:var(--paper-2);
+}
+/* 弹窗内容区不被边框挤压：头部/底部 sticky 仍相对 padding box */
+.modal-box{background:var(--paper-2);}
+
+/* ---- 2) 祥云牌匾按钮 ---- */
+.btn-primary,
+#navCompose,
+.entry-btn,
+.nav-tab.active,
+.comment-send{
+  border-style:solid;
+  border-width:10px 26px;
+  border-image:var(--frame-btn) 30 62 30 62 fill / 24px 30px 24px 30px stretch stretch;
+  background-color:transparent;
+  color:var(--brown-deep);
+  font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+  transition:filter .2s ease, transform .2s ease;
+}
+.btn-primary:hover,
+#navCompose:hover,
+.entry-btn:hover,
+.comment-send:hover{filter:brightness(1.05);transform:translateY(-1px);background:transparent;}
+.nav-tab.active{
+  border-width:8px 20px;
+  border-image-width:18px 24px 18px 24px;
+  padding:5px 18px;
+  letter-spacing:2px;
+}
+/* 发布入口按钮原始选择器特异性更高（.compose-entry .entry-btn），需显式覆盖背景/字色/圆角，
+   否则深棕底与奶油字会穿透祥云牌匾 */
+.compose-entry .entry-btn{
+  background:transparent;
+  color:var(--brown-deep);
+  border-radius:0;
+  padding:10px 26px;
+}
+.compose-entry .entry-btn:hover{background:transparent;}
+/* 弹窗底部「取消/关闭」：复用祥云牌匾花边（方形微调）。
+   仅作用于弹窗 .modal-foot 内的 data-close，严禁全局改 .btn-ghost；
+   设置页上传头像/封面、导出/导入/示例等 ghost 按钮保持原样。 */
+.modal-foot .btn-ghost[data-close]{
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;flex-shrink:0;
+  border-style:solid;
+  border-width:8px 16px;
+  border-image:var(--frame-btn) 30 62 30 62 fill / 18px 22px 18px 22px stretch stretch;
+  background-color:transparent;
+  color:var(--brown-deep);
+  font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.55);
+  padding:0 18px;
+  border-radius:0;
+  box-sizing:border-box;
+  transition:filter .2s ease,transform .2s ease;
+}
+.modal-foot .btn-ghost[data-close]:hover{filter:brightness(1.05);transform:translateY(-1px);background:transparent;}
+/* 危险操作保留红色实心，与牌匾主按钮区分 */
+.btn-danger{border:1px solid var(--red-deep);}
+
+/* ---- 3) 竹枝头像环 ---- */
+.avatar-ring{position:relative;display:inline-block;flex-shrink:0;line-height:0;}
+.avatar-ring > img{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;border:none !important;box-shadow:none !important;margin:0 !important;}
+.avatar-ring > .ring{
+  position:absolute;inset:1.5%;z-index:3;pointer-events:none;
+  background:var(--frame-circle) center/contain no-repeat;
+}
+/* 金色花瓣环：金环内缘约占图宽 0.84，按各场景 img/容器比微调 inset，使头像圆边贴合内沿、不压金线 */
+.ring-profile > .ring{inset:2.8%;}
+.ring-mini > .ring{inset:1.1%;}
+.ring-post > .ring{inset:0.7%;}
+.ring-set > .ring{inset:1.3%;}
+.ring-comment > .ring{inset:1.9%;}
+/* .ring-profile 尺寸见头部欢迎卡样式（.profile-avatar 区块），此处不重复定义 */
+.ring-post{width:58px;height:58px;}
+.ring-post > img{width:48px;height:48px;}
+.ring-mini{width:56px;height:56px;}
+.ring-mini > img{width:46px;height:46px;}
+.ring-set{width:88px;height:88px;}
+.ring-set > img{width:72px;height:72px;}
+.ring-comment{width:47px;height:47px;}
+.ring-comment > img{width:38px;height:38px;}
+
+/* ---- 页内子切换（八景/图鉴、统计/设置） ---- */
+.sub-tabs{display:flex;gap:8px;margin:22px 4px 2px;flex-wrap:wrap;}
+.sub-tab{
+  padding:8px 22px;border-radius:999px;font-size:14.5px;letter-spacing:2px;color:var(--ink-2);
+  border:1px solid var(--brown-line);background:var(--card);transition:.2s;
+}
+.sub-tab:hover{border-color:var(--brown);color:var(--brown-deep);}
+.sub-tab.active{background:var(--brown-deep);color:#fbf3e2;border-color:var(--brown-deep);box-shadow:var(--shadow-sm);}
+.sub-pane{animation:fadeUp .3s ease;}
+
+/* ---- 日记点赞 / 评论 ---- */
+.post-social{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.like-btn,.comment-btn{
+  display:inline-flex;align-items:center;gap:5px;font-size:13.5px;color:var(--ink-2);
+  padding:5px 13px;border-radius:999px;border:1px solid var(--brown-line);background:var(--paper-2);transition:.18s;
+}
+.like-btn:hover,.comment-btn:hover{border-color:var(--red);color:var(--red);}
+.like-btn .heart{font-size:15px;line-height:1;}
+.like-btn.liked{color:var(--red);border-color:var(--red);background:rgba(179,64,47,.08);font-weight:700;}
+.like-btn.liked .heart{animation:heartPop .32s ease;}
+@keyframes heartPop{0%{transform:scale(.55);}60%{transform:scale(1.3);}100%{transform:scale(1);}}
+.comments-box{margin-top:13px;padding:14px 16px 16px;}
+.comment-list{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;}
+.comment-item{display:flex;gap:10px;align-items:flex-start;}
+.comment-body{flex:1;min-width:0;background:var(--paper-2);border:1px solid var(--brown-line);border-radius:12px;padding:8px 12px;}
+.comment-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap;}
+.comment-meta b{color:var(--brown-deep);font-size:13px;}
+.comment-meta .comment-del{margin-left:auto;color:var(--ink-3);font-size:12px;padding:2px 8px;border-radius:8px;}
+.comment-meta .comment-del:hover{color:var(--red);background:rgba(179,64,47,.08);}
+.comment-text{font-size:14px;color:var(--ink);word-break:break-word;white-space:pre-wrap;}
+.comment-input-row{display:flex;gap:10px;align-items:center;}
+.comment-input{
+  flex:1;min-width:0;background:var(--paper-2);border:1px solid var(--brown-line);
+  border-radius:999px;padding:9px 16px;font-size:14px;outline:none;
+}
+.comment-input:focus{border-color:var(--brown);background:#fffdf7;}
+.comment-send{padding:9px 22px;font-size:14px;letter-spacing:2px;}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:860px){
+  .spot-grid{grid-template-columns:repeat(2,1fr);}
+  .seal-wall{grid-template-columns:repeat(2,1fr);gap:12px;}
+  .seal-cover{height:108px;}
+  .seal-stamp{width:62px;height:62px;right:9px;bottom:9px;}
+  .seal-stamp .seal-col{font-size:16px;}
+  .seal-stamp.seal-stamp--5 .seal-col{font-size:12.5px;}
+  .seal-item h4{margin-top:12px;}
+  .achievement-grid{grid-template-columns:1fr;}
+  .stat-cards{grid-template-columns:repeat(2,1fr);}
+  .settings-grid{grid-template-columns:1fr;}
+  .profile-stats{grid-template-columns:repeat(4,1fr);gap:4px;}
+  .pstat b{font-size:19px;}
+}
+@media (max-width:560px){
+  .topbar-inner{flex-wrap:wrap;gap:8px;padding:9px 12px;}
+  .brand-mark{height:30px;gap:7px;}
+  .brand-seal{width:28px;height:28px;border-width:2px;border-radius:8px;}
+  .bs-top{font-size:9.5px;}
+  .bs-bottom{font-size:10.5px;}
+  .brand-name{font-size:15.5px;letter-spacing:3px;margin-right:-3px;}
+  .brand-sub{font-size:8.5px;letter-spacing:1.4px;margin-right:-1.4px;margin-top:2px;}
+  .nav-tabs{order:3;width:100%;margin-left:0;}
+  .nav-tab{padding:6px 12px;font-size:14px;}
+  .nav-tab.active{border-width:7px 16px;border-image-width:15px 20px 15px 20px;padding:4px 14px;}
+  .nav-compose{margin-left:auto;padding:6px 14px;font-size:13.5px;}
+  .main{padding:14px 12px 60px;}
+  .profile-cover{height:170px;}
+  .profile-card{margin:-42px 10px 0;padding:0 16px 16px;}
+  .profile-avatar{width:80px;height:80px;}
+  .ring-profile{width:104px;height:104px;margin-top:-44px;}
+  .ring-profile > img{width:82px;height:82px;}
+  .ring-profile > .ring{inset:3.1%;}
+  .profile-name{font-size:21px;}
+  .profile-badge{margin-left:0;}
+  .post-card{padding:16px 14px;gap:10px;}
+  .post-avatar{width:40px;height:40px;}
+  .ring-post{width:50px;height:50px;}
+  .ring-post > img{width:40px;height:40px;}
+  .ring-post > .ring{inset:2.4%;}
+  .spot-grid{gap:12px;}
+  .spot-tile{height:104px;}
+  .spot-tile .big-char{font-size:46px;}
+  .spot-body{padding:12px 12px 14px;}
+  .spot-foot{flex-wrap:wrap;row-gap:4px;}
+  .spot-foot .date{white-space:nowrap;}
+  .spot-foot .go{white-space:nowrap;margin-left:auto;}
+  /* 窄屏收窄面板金框（30px 边框会挤占内容宽度），角花随边框宽度等比缩小 */
+  .card,.spot-card,.stat-card,.modal-box{border-width:14px;border-image-width:14px;}
+  .comments-box{border-width:10px;border-image-width:10px;padding:12px 12px 14px;}
+  .post-card{padding:14px 12px;gap:10px;}
+  .ring-post{width:46px;height:46px;}
+  .ring-post > img{width:37px;height:37px;}
+  .ring-post > .ring{inset:2.1%;}
+  /* 日记底部操作行：点赞/评论一行，时间与操作按钮换行排列，按钮文字不竖排 */
+  .post-foot{gap:10px;}
+  .post-actions{flex:1 1 100%;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;}
+  .post-actions button{white-space:nowrap;}
+  .post-time{flex:1 1 100%;}
+  /* 评论区：头像与正文比例收紧，输入框整行、发送按钮右对齐 */
+  .comment-item{gap:8px;}
+  .ring-comment{width:42px;height:42px;}
+  .ring-comment > img{width:34px;height:34px;}
+  .ring-comment > .ring{inset:1.8%;}
+  .seal-cover{height:96px;}
+  .seal-stamp{width:56px;height:56px;right:8px;bottom:8px;}
+  .seal-stamp .seal-col{font-size:15px;}
+  .seal-stamp.seal-stamp--5 .seal-col{font-size:12px;}
+  .comment-body{padding:7px 10px;}
+  .comment-input-row{flex-wrap:wrap;gap:8px;}
+  .comment-input{flex:1 1 100%;}
+  .comment-send{margin-left:auto;flex-shrink:0;}
+  /* 发布入口：首行头像+写日记按钮，占位输入框整行落到第二行，避免窄屏竖排挤压 */
+  .compose-entry{flex-wrap:wrap;align-items:center;gap:10px;}
+  .compose-entry .mini-avatar{width:42px;height:42px;}
+  .ring-mini > .ring{inset:5.4%;}
+  .compose-entry .entry-btn{order:2;margin-left:auto;padding:8px 18px;}
+  .compose-entry .entry-box{order:3;flex:1 1 100%;min-width:0;}
+  .modal-box{max-height:92vh;}
+  .modal-body{padding:18px 16px;}
+  .upload-preview{grid-template-columns:repeat(3,1fr);}
+  /* 弹窗底部按钮：窄屏单行不竖排；收窄牌匾侧边框/内边距，使取消/关闭与主按钮同排等高。
+     仅作用于 .modal-foot 内按钮，设置页 ghost 不受影响。 */
+  .modal-foot{padding:12px 14px;gap:10px;}
+  .modal-foot .btn-primary,.modal-foot .btn-danger{white-space:nowrap;flex-shrink:0;}
+  .modal-foot .btn-primary{border-width:9px 18px;border-image-width:16px 20px 16px 20px;padding:8px 16px;letter-spacing:1px;}
+  .modal-foot .btn-ghost[data-close]{white-space:nowrap;flex-shrink:0;border-width:7px 13px;border-image-width:15px 18px 15px 18px;padding:0 14px;}
+}
+</style>
+<script>window.__DIARY_ENTRY__=(new URLSearchParams(location.search).get('entry')||'');</script>
+</head>
+<body>
+
+<!-- ================= 顶部导航 ================= -->
+<header class="topbar">
+  <div class="topbar-inner">
+    
+    <nav class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-page="feed" type="button">我的日记</button>
+      <button class="nav-tab" data-page="spots" type="button">八景打卡</button>
+      <button class="nav-tab" data-page="stats" type="button">个人中心</button>
+    </nav>
+    <button class="nav-compose" id="navCompose">＋ 写日记</button>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- ================= 动态页（朋友圈式时间轴） ================= -->
+  <section class="page" id="page-feed">
+    <!-- 个人主页封面 -->
+    <div class="profile-cover">
+      <img id="coverImg" alt="闽都山水封面">
+      <button class="cover-edit" id="coverEditBtn">更换封面</button>
+    </div>
+    <div class="profile-card">
+      <span class="avatar-ring ring-profile"><img class="profile-avatar" id="avatarImg" alt="头像"><span class="ring"></span></span>
+      <div class="profile-info">
+        <div>
+          <div class="profile-name" id="profileName">闽都旅人</div>
+          <div class="profile-sign" id="profileSign">把闽都的风，收进一本手账</div>
+        </div>
+        <span class="profile-badge">仅自己可见 · 本地保存</span>
+      </div>
+      <div class="profile-stats">
+        <div class="pstat"><b id="statCheckin">0/8</b><span>景点打卡</span></div>
+        <div class="pstat"><b id="statPosts">0</b><span>日记篇数</span></div>
+        <div class="pstat"><b id="statPhotos">0</b><span>照片张数</span></div>
+        <div class="pstat"><b id="statDays">0</b><span>记录天数</span></div>
+      </div>
+    </div>
+
+    <!-- 发布入口 -->
+    <div class="card compose-entry">
+      <span class="avatar-ring ring-mini"><img class="mini-avatar" id="entryAvatar" alt=""><span class="ring"></span></span>
+      <button class="entry-box" id="entryBox">写点什么，记录今天的闽都见闻……</button>
+      <button class="entry-btn" id="entryBtn">写日记</button>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+      <select id="filterSpot"><option value="all">全部景点</option></select>
+      <select id="filterWeather"><option value="all">全部天气</option></select>
+      <select id="filterMood"><option value="all">全部心情</option></select>
+      <input type="text" id="filterKw" placeholder="搜索日记正文……">
+      <button class="reset-btn" id="filterReset">重置筛选</button>
+    </div>
+
+    <!-- 动态列表 -->
+    <div class="feed" id="feedList"></div>
+    <div class="empty hidden" id="feedEmpty">
+      <div class="empty-seal">记</div>
+      <p id="feedEmptyText">还没有记录，写下第一篇闽都日记吧。</p>
+      <button class="btn-primary" id="emptyCompose">开始写日记</button>
+    </div>
+  </section>
+
+  <!-- ================= 八景打卡合并页（八景 + 图鉴 页内子切换） ================= -->
+  <section class="page hidden" id="page-spots">
+    <div class="sub-tabs" data-group="spots" role="tablist" aria-label="八景打卡子页签">
+      <button class="sub-tab active" data-sub="spots" type="button">八景</button>
+      <button class="sub-tab" data-sub="gallery" type="button">图鉴</button>
+    </div>
+    <div class="sub-pane" id="pane-spots">
+      <div class="section-title">
+        <h2>闽都八景</h2><span class="line"></span><span class="sub">择一景，盖一印</span>
+      </div>
+      <div class="spot-grid" id="spotGrid"></div>
+    </div>
+    <div class="sub-pane hidden" id="pane-gallery">
+      <div class="section-title">
+        <h2>打卡图鉴</h2><span class="line"></span><span class="sub">八景印章墙 · 个人成就</span>
+      </div>
+      <div class="card gallery-progress">
+        <div class="progress-ring" id="progressRing" style="--p:0">
+          <b id="progressNum">0/8</b><span>已打卡</span>
+        </div>
+        <div class="progress-text">
+          <h3 id="progressTitle">尚未启程</h3>
+          <p id="progressDesc">前往「八景」页，完成第一次打卡，让朱红印章落进手账。</p>
+        </div>
+      </div>
+      <div class="seal-wall" id="sealWall"></div>
+      <div class="section-title">
+        <h2>个人成就</h2><span class="line"></span><span class="sub">仅属于你的记录勋章</span>
+      </div>
+      <div class="achievement-grid" id="achGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 个人中心合并页（统计 + 设置 页内子切换） ================= -->
+  <section class="page hidden" id="page-stats">
+    <div class="sub-tabs" data-group="stats" role="tablist" aria-label="个人中心子页签">
+      <button class="sub-tab active" data-sub="stats" type="button">记录统计</button>
+      <button class="sub-tab" data-sub="settings" type="button">空间设置</button>
+    </div>
+    <div class="sub-pane" id="pane-stats">
+      <div class="section-title">
+        <h2>记录统计</h2><span class="line"></span><span class="sub">回望走过的闽都时光</span>
+      </div>
+      <div class="stat-cards" id="statCards"></div>
+      <div class="card chart-card">
+        <h3>日记天气分布</h3>
+        <div id="weatherChart"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>日记心情分布</h3>
+        <div id="moodChart"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>景点打卡次数</h3>
+        <div id="spotChart"></div>
+      </div>
+    </div>
+    <div class="sub-pane hidden" id="pane-settings">
+      <div class="section-title">
+        <h2>空间设置</h2><span class="line"></span><span class="sub">个人资料 · 数据管理</span>
+      </div>
+      <div class="settings-grid">
+        <div class="card setting-card">
+          <h3>个人资料</h3>
+          <div class="form-row">
+            <label>头像</label>
+            <div class="avatar-upload-row">
+              <span class="avatar-ring ring-set"><img id="setAvatarPreview" alt="头像预览"><span class="ring"></span></span>
+              <div>
+                <button class="btn-ghost btn-sm" id="setAvatarBtn">上传头像</button>
+                <div class="upload-hint">建议正方形图片，自动压缩保存</div>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>封面图</label>
+            <div class="cover-upload-row">
+              <img id="setCoverPreview" alt="封面预览">
+            </div>
+            <button class="btn-ghost btn-sm" id="setCoverBtn" style="margin-top:8px">上传封面</button>
+          </div>
+          <div class="form-row">
+            <label>昵称</label>
+            <input type="text" id="setNickname" maxlength="16" placeholder="你的昵称">
+          </div>
+          <div class="form-row">
+            <label>个性签名</label>
+            <input type="text" id="setSignature" maxlength="40" placeholder="写一句属于你的空间签名">
+          </div>
+          <button class="btn-primary" id="saveProfileBtn">保存资料</button>
+        </div>
+
+        <div class="card setting-card">
+          <h3>数据管理</h3>
+          <div class="data-btns">
+            <button class="btn-ghost" id="exportBtn">导出备份 JSON</button>
+            <button class="btn-ghost" id="importBtn">导入备份</button>
+            <button class="btn-ghost" id="sampleBtn">载入示例记录</button>
+            <button class="btn-danger" id="clearBtn">清空全部数据</button>
+          </div>
+          <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+          <div class="about-text" style="margin-top:20px">
+            <b>隐私说明：</b>本空间为纯本地网页应用，所有日记、照片、打卡记录均保存在当前浏览器的 localStorage 中，不会上传到任何服务器。日记中的点赞与评论也仅保存在本机、仅自己可见，不涉及好友、他人互动或任何后端服务。<br>
+            <b>备份建议：</b>清理浏览器缓存前，请先「导出备份 JSON」；更换设备或浏览器时，可通过「导入备份」恢复。<br>
+            <b>图片存储：</b>上传图片会自动压缩为 JPEG 并内嵌保存，照片较多时可能占用浏览器存储空间。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 弹窗根节点 -->
+<div id="modalRoot"></div>
+<!-- 图片灯箱 -->
+<div id="lightboxRoot"></div>
+<!-- Toast -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+const DEFAULT_COVER="../images/49e856baa6b87936.jpg";
+const DEFAULT_AVATAR="../images/bbd6378fbad87ed6.jpg";
+/* ============================================================
+   闽都八景 · 个人打卡空间
+   纯原生 JS：数据层 / 渲染层 / 事件层 / 工具层
+   ============================================================ */
+
+/* ---------------- 常量：八大景点 ---------------- */
+const SPOTS = [
+  {id:'minjiangzhixin', name:'闽江之心', char:'江', tagline:'江风夜景 · 城市会客厅',
+   desc:'福州城市地标，闽江两岸滨江步道、灯光秀与游船交汇，解放大桥与青年会一带夜色最动人，是散步看江的好去处。',
+   highlights:['滨江步道','闽江游船','解放大桥夜景','青年会广场'], best:'傍晚至夜间'},
+  {id:'shangxiahang', name:'上下杭', char:'杭', tagline:'百年商埠 · 闽商故里',
+   desc:'台江双杭一带，旧时闽商云集的码头商埠，保留大量古厝、会馆与商号，如今是文创街区与夜市，烟火气十足。',
+   highlights:['三捷河','永德会馆','古田会馆','星河巷'], best:'午后至夜晚'},
+  {id:'sanfangqixiang', name:'三坊七巷', char:'巷', tagline:'明清坊巷 · 闽都文脉',
+   desc:'中国历史文化名街，由三坊七巷组成，马头墙、青石板巷与名人故居密布，是福州文脉与坊巷文化的核心所在。',
+   highlights:['南后街','林则徐纪念馆','冰心故居','小黄楼'], best:'上午或傍晚'},
+  {id:'xichansi', name:'西禅寺', char:'寺', tagline:'古刹梵音 · 荔树清幽',
+   desc:'福州五大禅林之一，始建于唐代，寺内荔枝树闻名，夏日宋荔飘香，殿宇庄严、庭院清幽，适合静心慢游。',
+   highlights:['报恩塔','千年宋荔','大雄宝殿','藏经阁'], best:'荔枝季与清晨'},
+  {id:'hualinsi', name:'华林寺', char:'林', tagline:'千年木构 · 江南遗珍',
+   desc:'全国重点文物保护单位，大殿建于北宋乾德二年（964 年），是长江以南最古老的木构建筑之一，斗拱雄浑、古意盎然。',
+   highlights:['华林寺大殿','宋代斗拱','古木构','文物展陈'], best:'白天室内光线佳'},
+  {id:'yushanbaita', name:'于山白塔', char:'塔', tagline:'城中古山 · 白塔凌霄',
+   desc:'于山又称九日山，白塔（定光多宝塔）为五代闽王王审知所建，是福州城标之一；山上摩崖石刻与九日台遗迹众多。',
+   highlights:['定光塔','摩崖石刻','九日台','戚公祠'], best:'清晨或黄昏'},
+  {id:'gushanyongquansi', name:'鼓山涌泉寺', char:'泉', tagline:'鼓山深处 · 涌泉禅院',
+   desc:'福州五大禅林之一，坐落于鼓山山腰，始建于唐代，寺前有涌泉，登山古道与摩崖石刻绵延，香火鼎盛、林木幽深。',
+   highlights:['涌泉寺','千佛陶塔','鼓山十八景','登山古道'], best:'春秋清晨'},
+  {id:'yantaishan', name:'烟台山', char:'山', tagline:'万国建筑 · 江畔洋房',
+   desc:'仓前山一带，近代领事馆、教堂与老洋房云集，被誉为“万国建筑博物馆”，临江可眺望闽江与解放大桥。',
+   highlights:['石厝教堂','乐群路','老洋房群','江景平台'], best:'下午至傍晚'}
+];
+
+/* 景点实景图映射：共 8 个有图景点（闽江之心已补实景图；林则徐纪念馆无独立卡片，不内嵌）。
+   dataURI 仅存于此常量，不写入 SPOTS / 用户 DB / 导出导入 JSON。 */
+const SPOT_IMG = {
+  'minjiangzhixin':'../images/4cd7130f7029ce18.jpg',
+  'shangxiahang':'../images/1862b880d3c94e5c.jpg',
+  'sanfangqixiang':'../images/38cceae4a49161d9.jpg',
+  'xichansi':'../images/c299848c6fe8ab4a.jpg',
+  'hualinsi':'../images/6ac391200eb5dcbc.jpg',
+  'yushanbaita':'../images/4e2b0184b5d7c33b.jpg',
+  'gushanyongquansi':'../images/2e886613c4bde5d0.jpg',
+  'yantaishan':'../images/060f4c02f1e779c6.jpg',
+};
+
+/* 图鉴红章竖排文字（右起两列；展示常量，不写入 SPOTS / 用户 DB / 导出导入 JSON）。
+   4 字：右列=前 2 字、左列=后 2 字；5 字（鼓山涌泉寺）：右列=前 3 字、左列=后 2 字。 */
+const SEAL_TEXT = {
+  'minjiangzhixin':'闽江之心',
+  'shangxiahang':'上下杭印',
+  'sanfangqixiang':'三坊七巷',
+  'xichansi':'西禅寺印',
+  'hualinsi':'华林寺印',
+  'yushanbaita':'于山白塔',
+  'gushanyongquansi':'涌泉寺印',
+  'yantaishan':'烟台山印'
+};
+
+/* 图鉴图片篆刻章（8 键，与 SEAL_TEXT 并列；展示常量，不写入 SPOTS / 用户 DB / 导出导入 JSON） */
+const SEAL_IMG = {
+  'minjiangzhixin':'../images/f51dcb43dd627c97.jpg',
+  'shangxiahang':'../images/5e2b402e794032ec.jpg',
+  'sanfangqixiang':'../images/7d40a4386ca560ea.jpg',
+  'xichansi':'../images/e7753df488efc5cc.jpg',
+  'hualinsi':'../images/da3f6c97e6c976d1.jpg',
+  'yushanbaita':'../images/ff27a23b6d1291e4.jpg',
+  'gushanyongquansi':'../images/fabeeb5367d72705.jpg',
+  'yantaishan':'../images/6575dba7cc8b3112.jpg',
+};
+
+/* ---------------- 常量：天气 / 心情 ---------------- */
+const WEATHERS = [
+  {v:'晴',icon:'☀️'},{v:'多云',icon:'⛅'},{v:'阴',icon:'☁️'},
+  {v:'小雨',icon:'🌦️'},{v:'中雨',icon:'🌧️'},{v:'大雨',icon:'⛈️'},
+  {v:'雷阵雨',icon:'🌩️'},{v:'雾',icon:'🌫️'}
+];
+const MOODS = [
+  {v:'开心',icon:'😊'},{v:'平静',icon:'🍵'},{v:'治愈',icon:'🌿'},
+  {v:'想念',icon:'🌙'},{v:'震撼',icon:'⛰️'},{v:'疲惫',icon:'😮‍💨'},
+  {v:'期待',icon:'✨'},{v:'感动',icon:'💛'}
+];
+const RAINY = new Set(['小雨','中雨','大雨','雷阵雨']);
+
+/* ---------------- 数据层 ---------------- */
+const STORAGE_KEY = 'minjing_personal_space_v1';
+
+function defaultDB(){
+  return {
+    profile:{ nickname:'闽都旅人', signature:'把闽都的风，收进一本手账', avatar:DEFAULT_AVATAR, cover:DEFAULT_COVER },
+    checkins:{},   // spotId -> {spotId,checked,date,time,photo,note,weather,mood}
+    posts:[],      // 日记/打卡动态
+    settings:{ autoCheckin:true }
+  };
+}
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultDB();
+    return normalizeDB(JSON.parse(raw));
+  }catch(e){
+    console.warn('读取本地数据失败，使用初始数据', e);
+    return defaultDB();
+  }
+}
+/* 数据规范化：旧版本数据逐项补全点赞/评论等新字段；loadDB 与 importData 共用 */
+function normalizeDB(data){
+  const base = defaultDB();
+  return {
+    profile:Object.assign(base.profile, (data&&data.profile)||{}),
+    checkins:(data&&data.checkins)||{},
+    posts:Array.isArray(data&&data.posts)?data.posts.map(normalizePost):[],
+    settings:Object.assign(base.settings, (data&&data.settings)||{})
+  };
+}
+/* 单条日记补默认字段：liked / likeCount / comments（旧数据无这些字段也不报错） */
+function normalizePost(p){
+  const post = Object.assign({ liked:false, likeCount:0, comments:[] }, p||{});
+  post.liked = !!post.liked;
+  post.likeCount = Math.max(0, Number(post.likeCount)||0);
+  post.comments = Array.isArray(post.comments) ? post.comments.map(c=>({
+    id:c.id || uid(),
+    text:String(c.text||''),
+    createdAt:c.createdAt || new Date().toISOString()
+  })) : [];
+  return post;
+}
+function saveDB(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+    return true;
+  }catch(e){
+    toast('存储空间不足，可先导出备份并减少图片数量','error');
+    return false;
+  }
+}
+let DB = loadDB();
+
+/* ---------------- 全局 UI 状态 ---------------- */
+const state = {
+  page:'feed',
+  filter:{ spot:'all', weather:'all', mood:'all', kw:'' },
+  compose:{ editingId:null, images:[], weather:'', mood:'', spotIds:[], dateTime:'', location:'' },
+  lightbox:{ images:[], index:0 }
+};
+
+/* ---------------- 工具函数 ---------------- */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+function uid(){ return 'p_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtDate(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function fmtDateTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  if(isNaN(d)) return iso;
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function nowLocalInput(){
+  const d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function relativeTime(iso){
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff/60000);
+  if(m < 1) return '刚刚';
+  if(m < 60) return m+' 分钟前';
+  const h = Math.floor(m/60);
+  if(h < 24) return h+' 小时前';
+  const day = Math.floor(h/24);
+  if(day < 30) return day+' 天前';
+  return fmtDateTime(iso).slice(0,10);
+}
+function spotById(id){ return SPOTS.find(s=>s.id===id); }
+function weatherIcon(v){ const w = WEATHERS.find(x=>x.v===v); return w?w.icon:''; }
+function moodIcon(v){ const m = MOODS.find(x=>x.v===v); return m?m.icon:''; }
+
+/* 图片压缩：File -> 压缩后的 dataURL（避免 localStorage 超限） */
+function compressImage(file, maxDim=1280, quality=.82){
+  return new Promise((resolve,reject)=>{
+    if(!file || !file.type.startsWith('image/')){ reject(new Error('not image')); return; }
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let {width:w, height:h} = img;
+        if(w > maxDim || h > maxDim){
+          const k = Math.min(maxDim/w, maxDim/h);
+          w = Math.round(w*k); h = Math.round(h*k);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Toast 轻提示 */
+function toast(msg, type=''){
+  const wrap = $('#toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),320); }, 2200);
+}
+
+/* 通用弹窗 */
+function openModal(html){
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="modal-overlay" id="modalOverlay">
+      <div class="modal-box" role="dialog" aria-modal="true">${html}</div>
+    </div>`;
+  $('#modalOverlay').addEventListener('click', e=>{ if(e.target.id==='modalOverlay') closeModal(); });
+}
+function closeModal(){ $('#modalRoot').innerHTML=''; }
+
+/* 确认对话框（Promise） */
+function confirmDialog(message, dangerText='确认删除'){
+  return new Promise(resolve=>{
+    openModal(`
+      <div class="modal-head"><h3>请确认</h3><button class="modal-close" data-close>×</button></div>
+      <div class="modal-body"><p style="font-size:15px;color:var(--ink-2);line-height:1.9">${esc(message)}</p></div>
+      <div class="modal-foot">
+        <button class="btn-ghost" data-close>取消</button>
+        <button class="btn-danger" id="confirmOk">${esc(dangerText)}</button>
+      </div>`);
+    $('#confirmOk').onclick = ()=>{ closeModal(); resolve(true); };
+    $$('#modalRoot [data-close]').forEach(b=>b.onclick=()=>{ closeModal(); resolve(false); });
+  });
+}
+
+/* ---------------- 导航（顶层 3 tab + 页内子切换；兼容旧 data-page） ---------------- */
+function navigate(page, sub){
+  // 旧版页面名兼容：gallery（图鉴）归入「八景打卡」，settings（设置）归入「个人中心」
+  let group = page;
+  if(page==='gallery'){ group='spots'; sub = sub || 'gallery'; }
+  else if(page==='settings'){ group='stats'; sub = sub || 'settings'; }
+  if(group!=='feed' && group!=='spots' && group!=='stats') group='feed';
+  state.page = group;
+  state.sub = sub || (group==='spots' ? 'spots' : group==='stats' ? 'stats' : null);
+  $$('.nav-tab').forEach(t=>t.classList.toggle('active', t.dataset.page===group));
+  $$('.page').forEach(p=>p.classList.add('hidden'));
+  $('#page-'+group).classList.remove('hidden');
+  if(group!=='feed') showSubPane(group, state.sub);
+  window.scrollTo({top:0, behavior:'smooth'});
+  renderAll();
+}
+/* 页内子切换：显示对应 pane，同步子 tab 选中态（隐藏 pane 仍由 renderAll 渲染数据） */
+function showSubPane(group, sub){
+  const root = $('#page-'+group);
+  if(!root) return;
+  root.querySelectorAll('.sub-tab').forEach(b=>b.classList.toggle('active', b.dataset.sub===sub));
+  root.querySelectorAll('.sub-pane').forEach(p=>p.classList.toggle('hidden', p.id!=='pane-'+sub));
+}
+
+/* ---------------- 个人资料 / 头部 ---------------- */
+function renderProfile(){
+  const p = DB.profile;
+  $('#profileName').textContent = p.nickname || '闽都旅人';
+  $('#profileSign').textContent = p.signature || '';
+  $('#avatarImg').src = p.avatar || DEFAULT_AVATAR;
+  $('#entryAvatar').src = p.avatar || DEFAULT_AVATAR;
+  $('#coverImg').src = p.cover || DEFAULT_COVER;
+  $('#setAvatarPreview').src = p.avatar || DEFAULT_AVATAR;
+  $('#setCoverPreview').src = p.cover || DEFAULT_COVER;
+  $('#setNickname').value = p.nickname || '';
+  $('#setSignature').value = p.signature || '';
+}
+
+/* ---------------- 统计数据 ---------------- */
+function getStats(){
+  const checkinCount = Object.keys(DB.checkins).length;
+  const postCount = DB.posts.length;
+  const photoCount = DB.posts.reduce((s,p)=>s+(p.images? p.images.length:0),0)
+    + Object.values(DB.checkins).filter(c=>c.photo).length;
+  const daySet = new Set();
+  DB.posts.forEach(p=>p.createdAt && daySet.add(p.createdAt.slice(0,10)));
+  Object.values(DB.checkins).forEach(c=>c.date && daySet.add(c.date));
+  // 连续记录天数（今天未记录则从昨天起算）
+  let streak = 0;
+  const d = new Date();
+  if(!daySet.has(fmtDate(d))) d.setDate(d.getDate()-1);
+  while(daySet.has(fmtDate(d))){ streak++; d.setDate(d.getDate()-1); }
+  return {checkinCount, postCount, photoCount, dayCount:daySet.size, streak};
+}
+
+function renderHeaderStats(){
+  const s = getStats();
+  $('#statCheckin').textContent = s.checkinCount + '/8';
+  $('#statPosts').textContent = s.postCount;
+  $('#statPhotos').textContent = s.photoCount;
+  $('#statDays').textContent = s.dayCount;
+}
+
+/* ---------------- 动态流（朋友圈式） ---------------- */
+function getFilteredPosts(){
+  const f = state.filter;
+  let list = DB.posts.slice();
+  if(f.spot !== 'all'){
+    const sp = spotById(f.spot);
+    list = list.filter(p=>(p.spotIds||[]).includes(f.spot) || (sp && (p.location||'').includes(sp.name)));
+  }
+  if(f.weather !== 'all') list = list.filter(p=>p.weather===f.weather);
+  if(f.mood !== 'all') list = list.filter(p=>p.mood===f.mood);
+  if(f.kw.trim()){
+    const kw = f.kw.trim().toLowerCase();
+    list = list.filter(p=>(p.content||'').toLowerCase().includes(kw) || (p.location||'').toLowerCase().includes(kw));
+  }
+  // 置顶优先，其余按时间倒序
+  return list.sort((a,b)=>{
+    if(!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return new Date(b.createdAt) - new Date(a.createdAt);
+  });
+}
+
+function renderFeed(){
+  const list = getFilteredPosts();
+  const wrap = $('#feedList');
+  const empty = $('#feedEmpty');
+  if(!list.length){
+    wrap.innerHTML = '';
+    empty.classList.remove('hidden');
+    const f = state.filter;
+    const sp = f.spot!=='all' ? spotById(f.spot) : null;
+    $('#feedEmptyText').textContent = !DB.posts.length
+      ? '还没有记录，写下第一篇闽都日记吧。'
+      : (sp ? '还没有「'+sp.name+'」的日记，写下第一篇吧。' : '没有符合筛选条件的记录，换个条件试试。');
+    return;
+  }
+  empty.classList.add('hidden');
+  wrap.innerHTML = list.map(postCardHTML).join('');
+  bindFeedEvents();
+}
+
+function postCardHTML(p){
+  const spots = (p.spotIds||[]).map(id=>spotById(id)).filter(Boolean);
+  const loc = p.location || (spots[0]?spots[0].name:'');
+  const imgs = p.images||[];
+  const gridClass = imgs.length===1?'g1':(imgs.length===2?'g2':(imgs.length===4?'g4':'g3'));
+  const content = esc(p.content||'');
+  const needClamp = (p.content||'').length > 160;
+  const comments = Array.isArray(p.comments)?p.comments:[];
+  const avatar = esc(DB.profile.avatar||DEFAULT_AVATAR);
+  const nick = esc(DB.profile.nickname||'闽都旅人');
+  return `
+  <article class="card post-card" data-id="${p.id}">
+    <span class="avatar-ring ring-post"><img class="post-avatar" src="${avatar}" alt="头像"><span class="ring"></span></span>
+    <div class="post-body">
+      <div class="post-head">
+        ${loc?`<span class="post-loc">📍 ${esc(loc)}</span>`:''}
+        ${p.type==='checkin'?'<span class="tag-chip type-checkin">打卡</span>':''}
+        ${p.weather?`<span class="tag-chip weather">${weatherIcon(p.weather)} ${esc(p.weather)}</span>`:''}
+        ${p.mood?`<span class="tag-chip mood">${moodIcon(p.mood)} ${esc(p.mood)}</span>`:''}
+        ${p.pinned?'<span class="pin-flag">📌 已置顶</span>':''}
+      </div>
+      ${content?`<div class="post-content ${needClamp?'clamped':''}" data-role="content">${content}</div>`:''}
+      ${needClamp?'<button class="expand-btn" data-role="expand">展开全文 ▾</button>':''}
+      ${imgs.length?`<div class="img-grid ${gridClass}">
+        ${imgs.map((src,i)=>`<img src="${src}" data-role="lightbox" data-index="${i}" alt="记录图片${i+1}">`).join('')}
+      </div>`:''}
+      <div class="post-foot">
+        <div class="post-social">
+          <button type="button" class="like-btn ${p.liked?'liked':''}" data-act="like" aria-pressed="${p.liked?'true':'false'}">
+            <span class="heart">♥</span><span class="like-count">${p.likeCount||0}</span>
+          </button>
+          <button type="button" class="comment-btn" data-act="focus-comment">💬 <span class="comment-count">${comments.length}</span></button>
+        </div>
+        <div class="post-actions">
+          <span class="post-time">${fmtDateTime(p.createdAt)} · ${relativeTime(p.createdAt)}</span>
+          <button data-act="pin">${p.pinned?'取消置顶':'置顶'}</button>
+          <button data-act="edit">编辑</button>
+          <button class="danger" data-act="delete">删除</button>
+        </div>
+      </div>
+      <div class="comments-box" data-role="comments">
+        ${comments.length?`<div class="comment-list">
+          ${comments.map(c=>`
+            <div class="comment-item" data-cid="${c.id}">
+              <span class="avatar-ring ring-comment"><img class="comment-avatar" src="${avatar}" alt=""><span class="ring"></span></span>
+              <div class="comment-body">
+                <div class="comment-meta"><b>${nick}</b><span>${fmtDateTime(c.createdAt)}</span>
+                  <button type="button" class="comment-del" data-act="del-comment" data-cid="${c.id}">删除</button>
+                </div>
+                <div class="comment-text">${esc(c.text)}</div>
+              </div>
+            </div>`).join('')}
+        </div>`:''}
+        <div class="comment-input-row">
+          <input class="comment-input" data-role="comment-input" maxlength="200" placeholder="写下你的评论（仅自己可见）……">
+          <button type="button" class="comment-send" data-act="send-comment">发送</button>
+        </div>
+      </div>
+    </div>
+  </article>`;
+}
+
+function bindFeedEvents(){
+  $$('#feedList .post-card').forEach(card=>{
+    const id = card.dataset.id;
+    card.querySelector('[data-role="expand"]')?.addEventListener('click', e=>{
+      const content = card.querySelector('[data-role="content"]');
+      const btn = e.target;
+      if(content.classList.contains('clamped')){ content.classList.remove('clamped'); btn.textContent='收起 ▴'; }
+      else { content.classList.add('clamped'); btn.textContent='展开全文 ▾'; }
+    });
+    card.querySelectorAll('[data-role="lightbox"]').forEach(img=>{
+      img.addEventListener('click', ()=>{
+        const post = DB.posts.find(p=>p.id===id);
+        openLightbox(post.images, Number(img.dataset.index));
+      });
+    });
+    card.querySelector('[data-act="pin"]').addEventListener('click', ()=>togglePin(id));
+    card.querySelector('[data-act="edit"]').addEventListener('click', ()=>openCompose(id));
+    card.querySelector('[data-act="delete"]').addEventListener('click', ()=>deletePost(id));
+    // 本人本地点赞（无任何社交互动）
+    card.querySelector('[data-act="like"]').addEventListener('click', ()=>toggleLike(id));
+    // 评论：聚焦输入框 / 发送按钮 / 回车发送
+    const commentInput = card.querySelector('[data-role="comment-input"]');
+    const sendComment = ()=>{
+      const text = commentInput.value.trim();
+      if(!text){ commentInput.focus(); return; }
+      addComment(id, text);
+    };
+    card.querySelector('[data-act="focus-comment"]').addEventListener('click', ()=>commentInput.focus());
+    card.querySelector('[data-act="send-comment"]').addEventListener('click', sendComment);
+    commentInput.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){ e.preventDefault(); sendComment(); }
+    });
+    // 本人删除自己的评论
+    card.querySelectorAll('[data-act="del-comment"]').forEach(b=>{
+      b.addEventListener('click', ()=>deleteComment(id, b.dataset.cid));
+    });
+  });
+}
+
+/* ---------------- 点赞 / 评论（纯本地，仅自己可见） ---------------- */
+function toggleLike(id){
+  const p = DB.posts.find(x=>x.id===id);
+  if(!p) return;
+  p.liked = !p.liked;
+  p.likeCount = Math.max(0, (Number(p.likeCount)||0) + (p.liked?1:-1));
+  saveDB(); renderFeed();
+}
+function addComment(id, text){
+  const p = DB.posts.find(x=>x.id===id);
+  if(!p) return;
+  p.comments = Array.isArray(p.comments)?p.comments:[];
+  p.comments.push({ id:uid(), text, createdAt:new Date().toISOString() });
+  saveDB(); renderFeed();
+}
+function deleteComment(id, cid){
+  const p = DB.posts.find(x=>x.id===id);
+  if(!p) return;
+  p.comments = (p.comments||[]).filter(c=>c.id!==cid);
+  saveDB(); renderFeed(); toast('评论已删除');
+}
+
+async function deletePost(id){
+  const ok = await confirmDialog('确定删除这条记录吗？删除后无法恢复。','确认删除');
+  if(!ok) return;
+  DB.posts = DB.posts.filter(p=>p.id!==id);
+  saveDB(); renderAll(); toast('记录已删除','success');
+}
+function togglePin(id){
+  const p = DB.posts.find(x=>x.id===id);
+  if(!p) return;
+  p.pinned = !p.pinned;
+  saveDB(); renderFeed(); toast(p.pinned?'已置顶':'已取消置顶');
+}
+
+/* ---------------- 写日记 / 编辑弹窗 ---------------- */
+function openCompose(postId){
+  const editing = postId ? DB.posts.find(p=>p.id===postId) : null;
+  state.compose = {
+    editingId: editing?editing.id:null,
+    images: editing? (editing.images||[]).slice() : [],
+    weather: editing? editing.weather||'' : '',
+    mood: editing? editing.mood||'' : '',
+    spotIds: editing? (editing.spotIds||[]).slice() : [],
+    dateTime: editing? (editing.createdAt? editing.createdAt.slice(0,16):nowLocalInput()) : nowLocalInput(),
+    location: editing? editing.location||'' : ''
+  };
+  renderComposeModal(editing);
+}
+
+function renderComposeModal(editing){
+  const c = state.compose;
+  openModal(`
+    <div class="modal-head">
+      <h3>${editing?'编辑记录':'写日记'}</h3>
+      <button class="modal-close" data-close>×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>正文</label>
+        <textarea id="cpContent" placeholder="写下今天的闽都见闻、心情与故事……">${esc(editing?editing.content:'')}</textarea>
+      </div>
+      <div class="form-row">
+        <label>图片（最多 9 张，自动压缩）</label>
+        <label class="upload-box" for="cpImgInput">＋ 点击上传图片</label>
+        <input type="file" id="cpImgInput" accept="image/*" multiple class="hidden">
+        <div class="upload-preview" id="cpPreview"></div>
+      </div>
+      <div class="form-row">
+        <label>今日天气</label>
+        <div class="choice-row" id="cpWeather">
+          ${WEATHERS.map(w=>`<button type="button" class="choice-chip ${c.weather===w.v?'selected':''}" data-v="${w.v}">${w.icon} ${w.v}</button>`).join('')}
+        </div>
+      </div>
+      <div class="form-row">
+        <label>今日心情</label>
+        <div class="choice-row" id="cpMood">
+          ${MOODS.map(m=>`<button type="button" class="choice-chip ${c.mood===m.v?'selected':''}" data-v="${m.v}">${m.icon} ${m.v}</button>`).join('')}
+        </div>
+      </div>
+      <div class="form-row">
+        <label>关联景点（可多选，也可不选）</label>
+        <div class="choice-row" id="cpSpots">
+          ${SPOTS.map(s=>`<button type="button" class="choice-chip spot ${c.spotIds.includes(s.id)?'selected':''}" data-v="${s.id}">${s.name}</button>`).join('')}
+        </div>
+      </div>
+      <div class="form-row">
+        <label>记录时间</label>
+        <input type="datetime-local" id="cpTime" value="${esc(c.dateTime)}">
+      </div>
+      <div class="form-row">
+        <label>位置标签（可选）</label>
+        <input type="text" id="cpLocation" maxlength="20" placeholder="如：三坊七巷 · 南后街" value="${esc(c.location)}">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close>取消</button>
+      <button class="btn-primary" id="cpSave">${editing?'保存修改':'发布记录'}</button>
+    </div>`);
+
+  // 图片上传
+  $('#cpImgInput').addEventListener('change', async e=>{
+    const files = Array.from(e.target.files||[]);
+    for(const f of files){
+      if(state.compose.images.length>=9){ toast('最多上传 9 张图片','error'); break; }
+      try{
+        const dataUrl = await compressImage(f);
+        state.compose.images.push(dataUrl);
+      }catch(err){ toast('图片读取失败','error'); }
+    }
+    e.target.value='';
+    renderCpPreview();
+  });
+  renderCpPreview();
+
+  // 天气 / 心情 / 景点选择
+  $('#cpWeather').addEventListener('click', e=>{
+    const btn = e.target.closest('.choice-chip'); if(!btn) return;
+    state.compose.weather = state.compose.weather===btn.dataset.v ? '' : btn.dataset.v;
+    $$('#cpWeather .choice-chip').forEach(b=>b.classList.toggle('selected', b.dataset.v===state.compose.weather));
+  });
+  $('#cpMood').addEventListener('click', e=>{
+    const btn = e.target.closest('.choice-chip'); if(!btn) return;
+    state.compose.mood = state.compose.mood===btn.dataset.v ? '' : btn.dataset.v;
+    $$('#cpMood .choice-chip').forEach(b=>b.classList.toggle('selected', b.dataset.v===state.compose.mood));
+  });
+  $('#cpSpots').addEventListener('click', e=>{
+    const btn = e.target.closest('.choice-chip'); if(!btn) return;
+    const id = btn.dataset.v;
+    const idx = state.compose.spotIds.indexOf(id);
+    if(idx>=0) state.compose.spotIds.splice(idx,1); else state.compose.spotIds.push(id);
+    btn.classList.toggle('selected');
+    // 首次选择景点时自动填充位置标签
+    if(!$('#cpLocation').value && state.compose.spotIds.length){
+      $('#cpLocation').value = spotById(state.compose.spotIds[0]).name;
+    }
+  });
+
+  $('#cpSave').onclick = saveCompose;
+  $$('#modalRoot [data-close]').forEach(b=>b.onclick=closeModal);
+}
+
+function renderCpPreview(){
+  const box = $('#cpPreview');
+  if(!box) return;
+  box.innerHTML = state.compose.images.map((src,i)=>`
+    <div class="up-item">
+      <img src="${src}" alt="待上传图片${i+1}">
+      <button type="button" class="up-del" data-i="${i}">×</button>
+    </div>`).join('');
+  box.querySelectorAll('.up-del').forEach(b=>b.onclick=()=>{
+    state.compose.images.splice(Number(b.dataset.i),1);
+    renderCpPreview();
+  });
+}
+
+function saveCompose(){
+  const c = state.compose;
+  const content = $('#cpContent').value.trim();
+  const dateTime = $('#cpTime').value || nowLocalInput();
+  const location = $('#cpLocation').value.trim();
+  if(!content && c.images.length===0){ toast('请填写正文或上传图片','error'); return; }
+  const iso = dateTime.length===16 ? dateTime+':00' : dateTime;
+
+  if(c.editingId){
+    const p = DB.posts.find(x=>x.id===c.editingId);
+    if(p){
+      p.content = content; p.images = c.images.slice();
+      p.weather = c.weather; p.mood = c.mood; p.spotIds = c.spotIds.slice();
+      p.location = location; p.createdAt = iso; p.updatedAt = new Date().toISOString();
+    }
+    toast('记录已更新','success');
+  }else{
+    DB.posts.push({
+      id:uid(), type:'diary', content, images:c.images.slice(),
+      weather:c.weather, mood:c.mood, spotIds:c.spotIds.slice(),
+      location, createdAt:iso, updatedAt:new Date().toISOString(),
+      pinned:false, draft:false, liked:false, likeCount:0, comments:[]
+    });
+    toast('记录已发布','success');
+  }
+  saveDB(); closeModal(); renderAll();
+}
+
+/* ---------------- 八景页 ---------------- */
+function renderSpots(){
+  const grid = $('#spotGrid');
+  grid.innerHTML = SPOTS.map(s=>{
+    const ck = DB.checkins[s.id];
+    return `
+    <div class="spot-card" data-spot="${s.id}">
+      <div class="spot-tile" data-spot="${s.id}">
+        ${SPOT_IMG[s.id]
+          ? `<img class="spot-img" src="${SPOT_IMG[s.id]}" alt="${s.name}">`
+          : `<span class="big-char">${s.char}</span>
+        <svg class="tile-mountain" viewBox="0 0 200 60" preserveAspectRatio="none" width="100%" height="46">
+          <path d="M0 60 L30 28 L52 46 L78 18 L104 44 L130 24 L158 46 L180 30 L200 52 L200 60 Z" fill="#8a5a33"/>
+        </svg>`}
+        <span class="spot-status ${ck?'done':''}">${ck?'已打卡':'未打卡'}</span>
+      </div>
+      <div class="spot-body">
+        <h3>${s.name}</h3>
+        <div class="tagline">${s.tagline}</div>
+        <p>${s.desc}</p>
+        <div class="spot-foot">
+          <span class="date">${ck?('打卡于 '+ck.date):'尚未到访'}</span>
+          <span class="go">${ck?'查看详情':'去打卡 →'}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.spot-card').forEach(card=>{
+    card.addEventListener('click', ()=>openSpotDetail(card.dataset.spot));
+  });
+}
+
+/* ---------------- 景点详情 / 打卡 ---------------- */
+function openSpotDetail(id){
+  const s = spotById(id);
+  const ck = DB.checkins[id];
+  const related = DB.posts.filter(p=>(p.spotIds||[]).includes(id))
+    .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  openModal(`
+    <div class="modal-head">
+      <h3>${s.name}</h3>
+      <button class="modal-close" data-close>×</button>
+    </div>
+    <div class="modal-body">
+      <div class="spot-detail-hero">
+        <div class="spot-tile" data-spot="${s.id}">${SPOT_IMG[s.id]
+          ? `<img class="spot-img" src="${SPOT_IMG[s.id]}" alt="${s.name}">`
+          : `<span class="big-char">${s.char}</span>`}</div>
+        <div>
+          <h3>${s.name}</h3>
+          <div class="tagline">${s.tagline}</div>
+          <div style="font-size:12.5px;color:var(--ink-3);margin-top:4px">最佳游览：${s.best}</div>
+        </div>
+      </div>
+      <p class="spot-desc">${s.desc}</p>
+      <div class="highlight-list">${s.highlights.map(h=>`<span>${h}</span>`).join('')}</div>
+
+      ${ck?`
+      <div class="checkin-info">
+        <div class="ci-row"><b>打卡时间：</b>${esc(ck.date||'')} ${esc(ck.time||'')}</div>
+        ${ck.weather?`<div class="ci-row"><b>天气：</b>${weatherIcon(ck.weather)} ${esc(ck.weather)}</div>`:''}
+        ${ck.mood?`<div class="ci-row"><b>心情：</b>${moodIcon(ck.mood)} ${esc(ck.mood)}</div>`:''}
+        ${ck.note?`<div class="ci-row"><b>打卡感言：</b>${esc(ck.note)}</div>`:''}
+        ${ck.photo?`<img src="${ck.photo}" alt="打卡照片">`:''}
+      </div>`:`
+      <div class="checkin-info" style="text-align:center;color:var(--ink-3)">还没有打卡，盖上属于你的第一枚印章吧。</div>`}
+
+      ${related.length?`
+      <div class="related-posts">
+        <h4>该景点的相关记录（${related.length}）</h4>
+        ${related.slice(0,5).map(p=>`
+          <div class="related-item">
+            <button data-edit-post="${p.id}">编辑</button>
+            <span class="rp-time">${fmtDateTime(p.createdAt).slice(5)}</span>
+            <span class="rp-text">${esc((p.content||'（仅图片）').slice(0,60))}</span>
+          </div>`).join('')}
+      </div>`:''}
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close>关闭</button>
+      <button class="btn-primary" id="checkinBtn">${ck?'重新打卡':'立即打卡'}</button>
+    </div>`);
+  $$('#modalRoot [data-close]').forEach(b=>b.onclick=closeModal);
+  $('#checkinBtn').onclick = ()=>openCheckinForm(id);
+  $$('#modalRoot [data-edit-post]').forEach(b=>b.onclick=()=>openCompose(b.dataset.editPost));
+}
+
+function openCheckinForm(id){
+  const s = spotById(id);
+  const ck = DB.checkins[id];
+  const form = {
+    date: ck? ck.date : fmtDate(new Date()),
+    time: ck? (ck.time||'') : pad(new Date().getHours())+':'+pad(new Date().getMinutes()),
+    photo: ck? ck.photo : '',
+    note: ck? ck.note||'' : '',
+    weather: ck? ck.weather||'' : '',
+    mood: ck? ck.mood||'' : '',
+    autoPost: DB.settings.autoCheckin !== false
+  };
+  openModal(`
+    <div class="modal-head">
+      <h3>打卡 · ${s.name}</h3>
+      <button class="modal-close" data-close>×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>打卡日期</label>
+        <input type="date" id="ckDate" value="${esc(form.date)}">
+      </div>
+      <div class="form-row">
+        <label>打卡时间</label>
+        <input type="time" id="ckTime" value="${esc(form.time)}">
+      </div>
+      <div class="form-row">
+        <label>打卡照片（可选）</label>
+        <label class="upload-box" for="ckImgInput">＋ 上传一张打卡照片</label>
+        <input type="file" id="ckImgInput" accept="image/*" class="hidden">
+        <div class="checkin-photo-preview" id="ckPhotoPreview"></div>
+      </div>
+      <div class="form-row">
+        <label>打卡感言（可选）</label>
+        <textarea id="ckNote" placeholder="此刻想对这座景点说点什么……">${esc(form.note)}</textarea>
+      </div>
+      <div class="form-row">
+        <label>天气（可选）</label>
+        <div class="choice-row" id="ckWeather">
+          ${WEATHERS.map(w=>`<button type="button" class="choice-chip ${form.weather===w.v?'selected':''}" data-v="${w.v}">${w.icon} ${w.v}</button>`).join('')}
+        </div>
+      </div>
+      <div class="form-row">
+        <label>心情（可选）</label>
+        <div class="choice-row" id="ckMood">
+          ${MOODS.map(m=>`<button type="button" class="choice-chip ${form.mood===m.v?'selected':''}" data-v="${m.v}">${m.icon} ${m.v}</button>`).join('')}
+        </div>
+      </div>
+      <div class="form-row">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="ckAutoPost" ${form.autoPost?'checked':''} style="width:auto">
+          同时在动态时间轴发布一条打卡记录
+        </label>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" data-close>取消</button>
+      <button class="btn-primary" id="ckSave">盖下印章</button>
+    </div>`);
+
+  const renderPhoto = ()=>{
+    $('#ckPhotoPreview').innerHTML = form.photo?`<img src="${form.photo}" alt="打卡照片">` : '';
+  };
+  renderPhoto();
+  $('#ckImgInput').addEventListener('change', async e=>{
+    const f = e.target.files[0]; if(!f) return;
+    try{ form.photo = await compressImage(f, 1280, .82); renderPhoto(); }
+    catch(err){ toast('图片读取失败','error'); }
+    e.target.value='';
+  });
+  $('#ckWeather').addEventListener('click', e=>{
+    const b = e.target.closest('.choice-chip'); if(!b) return;
+    form.weather = form.weather===b.dataset.v?'':b.dataset.v;
+    $$('#ckWeather .choice-chip').forEach(x=>x.classList.toggle('selected', x.dataset.v===form.weather));
+  });
+  $('#ckMood').addEventListener('click', e=>{
+    const b = e.target.closest('.choice-chip'); if(!b) return;
+    form.mood = form.mood===b.dataset.v?'':b.dataset.v;
+    $$('#ckMood .choice-chip').forEach(x=>x.classList.toggle('selected', x.dataset.v===form.mood));
+  });
+  $('#ckSave').onclick = ()=>{
+    const date = $('#ckDate').value || fmtDate(new Date());
+    const time = $('#ckTime').value || '';
+    const note = $('#ckNote').value.trim();
+    const autoPost = $('#ckAutoPost').checked;
+    DB.checkins[id] = { spotId:id, checked:true, date, time, photo:form.photo, note, weather:form.weather, mood:form.mood };
+    if(autoPost){
+      const iso = date+'T'+(time||'00:00')+':00';
+      DB.posts.push({
+        id:uid(), type:'checkin',
+        content: note || `今日打卡「${s.name}」，${s.tagline}。`,
+        images: form.photo?[form.photo]:[],
+        weather:form.weather, mood:form.mood, spotIds:[id], location:s.name,
+        createdAt:iso, updatedAt:new Date().toISOString(), pinned:false, draft:false,
+        liked:false, likeCount:0, comments:[]
+      });
+    }
+    saveDB(); closeModal(); renderAll();
+    toast(`「${s.name}」打卡成功，印章已盖下`,'success');
+  };
+  $$('#modalRoot [data-close]').forEach(b=>b.onclick=closeModal);
+}
+
+/* ---------------- 图鉴页 ---------------- */
+function renderGallery(){
+  const done = Object.keys(DB.checkins).length;
+  const pct = Math.round(done/8*100);
+  $('#progressRing').style.setProperty('--p', pct);
+  $('#progressNum').textContent = done+'/8';
+  $('#progressTitle').textContent = done===0?'尚未启程':(done===8?'八景集齐，闽都在手':'已打卡 '+done+' 景，继续前行');
+  $('#progressDesc').textContent = done===8
+    ? '八大景点全部留下足迹，这本手账已圆满。'
+    : '前往「八景」页完成打卡，让朱红印章落进手账。';
+
+  $('#sealWall').innerHTML = SPOTS.map(s=>{
+    const ck = DB.checkins[s.id];
+    const seal = SEAL_TEXT[s.id] || s.char;
+    return `
+    <div class="seal-item ${ck?'done':''}">
+      <div class="seal-cover">
+        ${SPOT_IMG[s.id]
+          ? `<img src="${SPOT_IMG[s.id]}" alt="${s.name}">`
+          : `<span class="seal-cover-fallback">${s.char}</span>`}
+        <div class="seal-stamp" role="img" aria-label="${seal}">
+          ${SEAL_IMG[s.id]
+            ? `<img class="seal-stamp-img" src="${SEAL_IMG[s.id]}" alt="${seal}" draggable="false">`
+            : `<span class="seal-col">${seal}</span>`}
+        </div>
+      </div>
+      <h4>${s.name}</h4>
+      <div class="seal-date">${ck?('打卡于 '+ck.date):'未打卡'}</div>
+    </div>`;
+  }).join('');
+
+  const ach = getAchievements();
+  $('#achGrid').innerHTML = ach.map(a=>`
+    <div class="ach-item ${a.ok?'unlocked':'locked'}">
+      <div class="ach-icon">${a.icon}</div>
+      <div><h4>${a.name}</h4><p>${a.desc}${a.ok?' · 已达成':''}</p></div>
+    </div>`).join('');
+}
+
+function getAchievements(){
+  const s = getStats();
+  const moods = new Set(DB.posts.map(p=>p.mood).filter(Boolean));
+  const hasRain = [...DB.posts, ...Object.values(DB.checkins)].some(x=>RAINY.has(x.weather));
+  return [
+    {icon:'🏮', name:'初来闽都', desc:'完成第一次景点打卡', ok:s.checkinCount>=1},
+    {icon:'🗺️', name:'八景集齐', desc:'打卡全部八大景点', ok:s.checkinCount>=8},
+    {icon:'📖', name:'笔耕不辍', desc:'发布 10 篇日记', ok:s.postCount>=10},
+    {icon:'🌧️', name:'风雨无阻', desc:'在雨天留下记录', ok:hasRain},
+    {icon:'🎭', name:'心情收集者', desc:'集齐 8 种心情', ok:moods.size>=8},
+    {icon:'📷', name:'光影收藏', desc:'累计上传 50 张照片', ok:s.photoCount>=50}
+  ];
+}
+
+/* ---------------- 统计页 ---------------- */
+function renderStats(){
+  const s = getStats();
+  $('#statCards').innerHTML = [
+    ['打卡景点', s.checkinCount+' / 8'],
+    ['日记篇数', s.postCount],
+    ['照片张数', s.photoCount],
+    ['连续记录', s.streak+' 天']
+  ].map(([k,v])=>`<div class="stat-card"><b>${v}</b><span>${k}</span></div>`).join('');
+
+  // 日记天气分布：仅统计日记正文（打卡自动生成的日记也会计入，不会重复）
+  const weatherCount = {};
+  DB.posts.forEach(p=>p.weather && (weatherCount[p.weather]=(weatherCount[p.weather]||0)+1));
+  renderBars('#weatherChart', WEATHERS.map(w=>({label:w.icon+' '+w.v, value:weatherCount[w.v]||0})));
+
+  // 日记心情分布：仅统计日记正文
+  const moodCount = {};
+  DB.posts.forEach(p=>p.mood && (moodCount[p.mood]=(moodCount[p.mood]||0)+1));
+  renderBars('#moodChart', MOODS.map(m=>({label:m.icon+' '+m.v, value:moodCount[m.v]||0})));
+
+  // 景点打卡次数：仅统计打卡记录，避免与关联日记重复计数
+  const spotCount = {};
+  SPOTS.forEach(sp=>spotCount[sp.id]=0);
+  Object.values(DB.checkins).forEach(c=>{ if(spotCount[c.spotId]!==undefined) spotCount[c.spotId]++; });
+  renderBars('#spotChart', SPOTS.map(sp=>({label:sp.name, value:spotCount[sp.id]||0})));
+}
+
+function renderBars(selector, rows){
+  const max = Math.max(1, ...rows.map(r=>r.value));
+  $(selector).innerHTML = rows.map(r=>`
+    <div class="bar-row">
+      <span class="bar-label">${esc(r.label)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(r.value/max*100)}%"></div></div>
+      <span class="bar-num">${r.value}</span>
+    </div>`).join('');
+}
+
+/* ---------------- 设置页 ---------------- */
+function bindSettings(){
+  $('#saveProfileBtn').onclick = ()=>{
+    DB.profile.nickname = $('#setNickname').value.trim() || '闽都旅人';
+    DB.profile.signature = $('#setSignature').value.trim();
+    saveDB(); renderProfile(); renderHeaderStats(); toast('资料已保存','success');
+  };
+  $('#setAvatarBtn').onclick = ()=>pickImage(file=>compressImage(file,480,.85).then(d=>{
+    DB.profile.avatar = d; saveDB(); renderProfile(); toast('头像已更新','success');
+  }));
+  $('#setCoverBtn').onclick = ()=>pickImage(file=>compressImage(file,1600,.82).then(d=>{
+    DB.profile.cover = d; saveDB(); renderProfile(); toast('封面已更新','success');
+  }));
+  $('#exportBtn').onclick = exportData;
+  $('#importBtn').onclick = ()=>$('#importFile').click();
+  $('#importFile').onchange = importData;
+  $('#sampleBtn').onclick = loadSampleData;
+  $('#clearBtn').onclick = clearAll;
+}
+function pickImage(cb){
+  const input = document.createElement('input');
+  input.type='file'; input.accept='image/*';
+  input.onchange = e=>{ const f=e.target.files[0]; if(f) cb(f).catch(()=>toast('图片读取失败','error')); };
+  input.click();
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(DB,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '闽都打卡空间备份-'+fmtDate(new Date())+'.json';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('备份文件已下载','success');
+}
+async function importData(e){
+  const file = e.target.files[0]; e.target.value='';
+  if(!file) return;
+  try{
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if(!data.profile || !Array.isArray(data.posts)) throw new Error('bad');
+    const ok = await confirmDialog('导入将覆盖当前全部数据，建议先导出备份。确定继续吗？','确认导入');
+    if(!ok) return;
+    DB = normalizeDB(data); // 导入同样走规范化，补齐 liked/likeCount/comments 等字段
+    saveDB(); renderAll(); toast('备份已导入','success');
+  }catch(err){ toast('文件格式不正确，导入失败','error'); }
+}
+async function clearAll(){
+  const ok = await confirmDialog('将清空全部日记、打卡与资料，且无法恢复。确定清空吗？','确认清空');
+  if(!ok) return;
+  DB = defaultDB(); saveDB(); renderAll(); toast('已清空全部数据');
+}
+
+/* 载入示例记录（便于首次体验排版） */
+function loadSampleData(){
+  const now = Date.now();
+  const day = 86400000;
+  const samples = [
+    {spot:'sanfangqixiang', weather:'晴', mood:'治愈', daysAgo:1, content:'傍晚走进三坊七巷，南后街的红灯笼一盏盏亮起。青石板被白天的太阳晒得还留着温度，巷子里的人声慢慢轻下来。', loc:'三坊七巷 · 南后街'},
+    {spot:'minjiangzhixin', weather:'多云', mood:'震撼', daysAgo:2, content:'闽江之心的夜景比想象中更开阔，江风带着水汽，两岸灯光倒映在水面上。站在江边看游船缓缓驶过，忽然觉得这座城市很温柔。', loc:'闽江之心 · 滨江步道'},
+    {spot:'yantaishan', weather:'阴', mood:'平静', daysAgo:4, content:'烟台山的老洋房藏在树荫里，乐群路的坡很缓。阴天适合慢慢走，透过栅栏看石厝教堂，像翻到一本旧书。', loc:'烟台山 · 乐群路'},
+    {spot:'gushanyongquansi', weather:'小雨', mood:'期待', daysAgo:6, content:'雨天登鼓山，石阶湿滑，雾气从林间漫上来。涌泉寺的香火在雨里格外安静，下山时鞋上全是泥，却很值得。', loc:'鼓山涌泉寺'}
+  ];
+  samples.forEach(s=>{
+    const d = new Date(now - s.daysAgo*day);
+    d.setHours(19, 20, 0, 0); // 固定傍晚时刻，避免小时随天数累加越界（如 24 点）
+    const iso = fmtDate(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';
+    if(!DB.posts.some(p=>p.location===s.loc && p.content===s.content)){
+      DB.posts.push({id:uid(), type:'diary', content:s.content, images:[], weather:s.weather, mood:s.mood,
+        spotIds:[s.spot], location:s.loc, createdAt:iso, updatedAt:iso, pinned:false, draft:false});
+    }
+    if(!DB.checkins[s.spot]){
+      DB.checkins[s.spot] = {spotId:s.spot, checked:true, date:fmtDate(d), time:pad(d.getHours())+':'+pad(d.getMinutes()),
+        photo:'', note:s.content.slice(0,30), weather:s.weather, mood:s.mood};
+    }
+  });
+  DB.posts = DB.posts.map(normalizePost); // 示例数据同样补齐点赞/评论字段
+  saveDB(); renderAll(); toast('示例记录已载入','success');
+}
+
+/* ---------------- 图片灯箱 ---------------- */
+function openLightbox(images, index){
+  state.lightbox = {images, index};
+  renderLightbox();
+}
+function renderLightbox(){
+  const {images, index} = state.lightbox;
+  const root = $('#lightboxRoot');
+  root.innerHTML = `
+    <div class="lightbox" id="lbOverlay">
+      <button class="lb-btn lb-close" id="lbClose">×</button>
+      ${images.length>1?`<button class="lb-btn lb-prev" id="lbPrev">‹</button><button class="lb-btn lb-next" id="lbNext">›</button>`:''}
+      <img id="lbImg" src="${images[index]}" alt="大图">
+      ${images.length>1?`<div class="lb-counter">${index+1} / ${images.length}</div>`:''}
+    </div>`;
+  $('#lbOverlay').addEventListener('click', e=>{ if(e.target.id==='lbOverlay') closeLightbox(); });
+  $('#lbClose').onclick = closeLightbox;
+  $('#lbPrev')?.addEventListener('click', e=>{ e.stopPropagation(); state.lightbox.index=(index-1+images.length)%images.length; renderLightbox(); });
+  $('#lbNext')?.addEventListener('click', e=>{ e.stopPropagation(); state.lightbox.index=(index+1)%images.length; renderLightbox(); });
+}
+function closeLightbox(){ $('#lightboxRoot').innerHTML=''; }
+document.addEventListener('keydown', e=>{
+  if(!$('#lightboxRoot').innerHTML) return;
+  if(e.key==='Escape') closeLightbox();
+  if(e.key==='ArrowLeft'){ const n=state.lightbox.images.length; state.lightbox.index=(state.lightbox.index-1+n)%n; renderLightbox(); }
+  if(e.key==='ArrowRight'){ const n=state.lightbox.images.length; state.lightbox.index=(state.lightbox.index+1)%n; renderLightbox(); }
+});
+
+/* ---------------- 筛选栏初始化 ---------------- */
+function initFilters(){
+  $('#filterSpot').innerHTML = '<option value="all">全部景点</option>' + SPOTS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  $('#filterWeather').innerHTML = '<option value="all">全部天气</option>' + WEATHERS.map(w=>`<option value="${w.v}">${w.icon} ${w.v}</option>`).join('');
+  $('#filterMood').innerHTML = '<option value="all">全部心情</option>' + MOODS.map(m=>`<option value="${m.v}">${m.icon} ${m.v}</option>`).join('');
+  $('#filterSpot').onchange = e=>{ state.filter.spot=e.target.value; renderFeed(); };
+  $('#filterWeather').onchange = e=>{ state.filter.weather=e.target.value; renderFeed(); };
+  $('#filterMood').onchange = e=>{ state.filter.mood=e.target.value; renderFeed(); };
+  $('#filterKw').oninput = e=>{ state.filter.kw=e.target.value; renderFeed(); };
+  $('#filterReset').onclick = ()=>{
+    state.filter = {spot:'all',weather:'all',mood:'all',kw:''};
+    $('#filterSpot').value='all'; $('#filterWeather').value='all'; $('#filterMood').value='all'; $('#filterKw').value='';
+    renderFeed();
+  };
+}
+
+/* ---------------- 全局事件绑定 ---------------- */
+function bindGlobal(){
+  $$('.nav-tab').forEach(t=>t.addEventListener('click', ()=>navigate(t.dataset.page)));
+  // 页内子切换（八景/图鉴、统计/设置）
+  $$('.sub-tab').forEach(b=>b.addEventListener('click', ()=>{
+    const group = b.closest('.sub-tabs').dataset.group;
+    navigate(group, b.dataset.sub);
+  }));
+  $('#navCompose').addEventListener('click', ()=>openCompose());
+  $('#entryBox').addEventListener('click', ()=>openCompose());
+  $('#entryBtn').addEventListener('click', ()=>openCompose());
+  $('#emptyCompose').addEventListener('click', ()=>openCompose());
+  $('#coverEditBtn').addEventListener('click', ()=>{
+    pickImage(file=>compressImage(file,1600,.82).then(d=>{
+      DB.profile.cover=d; saveDB(); renderProfile(); toast('封面已更新','success');
+    }));
+  });
+}
+
+/* ---------------- 总渲染 ---------------- */
+function renderAll(){
+  renderProfile();
+  renderHeaderStats();
+  renderFeed();
+  renderSpots();
+  renderGallery();
+  renderStats();
+}
+
+/* ---------------- 启动 ---------------- */
+initFilters();
+bindGlobal();
+bindSettings();
+renderAll();
+
+/* 由闽都胜迹头像入口（#write）进入时，直接打开写日记弹窗 */
+if((window.__DIARY_ENTRY__||'') === 'write'){
+  setTimeout(function(){
+    try{ openCompose(); }
+    catch(err){ console.warn('自动打开写日记失败', err); }
+  }, 260);
+}
+
+/* 由地点封面「我的足迹」入口进入时，自动只显示该地点日记 */
+(function(){
+  var m=(window.__DIARY_ENTRY__||'').match(/^spot=([^&]+)$/);
+  if(!m) return;
+  var id=m[1];
+  try{ id=decodeURIComponent(id); }catch(e){}
+  if(!spotById(id)) return;
+  setTimeout(function(){
+    state.filter.spot=id;
+    var sel=$('#filterSpot');
+    if(sel) sel.value=id;
+    navigate('feed');
+  }, 260);
+})();
+</script>
+<style>
+/* ===== AI 解说助手 · 小茉莉（透明抠图，不补圆形底） ===== */
+.ai-buddy{position:fixed;right:22px;bottom:18px;z-index:185;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:var(--serif);user-select:none;-webkit-user-select:none;transition:left .28s ease,right .28s ease,top .28s ease;}
+.ai-buddy.edge-docked{transition:left .32s cubic-bezier(.22,.8,.24,1),right .32s cubic-bezier(.22,.8,.24,1),top .22s ease;}
+.ai-buddy.is-dragging{transition:none !important;}
+.ai-buddy.edge-docked .ai-buddy-bubble{display:none;}
+.ai-buddy.edge-docked .ai-buddy-fab{cursor:ew-resize;}
+.ai-buddy.edge-docked[data-edge="right"] .ai-buddy-fab{transform-origin:100% 70%;}
+.ai-buddy.edge-docked[data-edge="left"] .ai-buddy-fab{transform-origin:0 70%;}
+.ai-buddy-fab{
+  position:relative;width:140px;height:140px;
+  background:none;border:none;box-shadow:none;padding:0;
+  display:grid;place-items:center;cursor:grab;touch-action:none;
+  transform-origin:50% 100%;
+  transition:transform .18s ease;
+  animation:buddyFloat 3.6s ease-in-out infinite;
+}
+.ai-buddy-fab.dragging{cursor:grabbing;animation:none;}
+.ai-buddy-fab:active{transform:scale(.97);}
+.ai-buddy-img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 10px rgba(232,184,75,.65)) drop-shadow(0 0 20px rgba(232,184,75,.35)) drop-shadow(0 10px 10px rgba(84,68,63,.20));transition:transform .22s ease;}
+.ai-buddy-fab.is-entry .ai-buddy-img{animation:buddyGlowPulse 2.4s ease-in-out infinite;}
+.ai-buddy-fab:hover .ai-buddy-img{transform:scale(1.06) rotate(2deg);}
+.ai-buddy-fab.mood-confused{animation:buddyFloat 3.6s ease-in-out infinite, buddyTiltConfused 2.5s ease-in-out both;}
+.ai-buddy-fab.giggle{animation:buddyFloat 3.6s ease-in-out infinite, buddyGiggle 1.6s ease-in-out both;}
+.ai-buddy-fab.is-ready{animation:buddyPop .5s cubic-bezier(.34,1.56,.64,1) both, buddyFloat 3.6s ease-in-out .5s infinite;}
+.ai-buddy-fab.wave{animation:buddyFloat 3.6s ease-in-out infinite, buddyWave .6s ease-in-out both;}
+.ai-buddy-fab.celebrate{animation:buddyFloat 3.6s ease-in-out infinite, buddyCelebrate .9s ease-in-out both;}
+.ai-buddy-fab.is-talking{animation:buddyFloat 3.6s ease-in-out infinite, buddyTalk .9s ease-in-out infinite;}
+.ai-buddy-bubble{
+  position:absolute;right:0;bottom:152px;width:320px;max-width:320px;margin:0;
+  background:var(--card);border:1px solid var(--brown-line);border-radius:18px 18px 5px 18px;
+  box-shadow:var(--shadow-sm);padding:12px 14px 12px 14px;
+  opacity:0;transform:translateY(8px) scale(.96);pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;
+}
+.ai-buddy-bubble.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+.ai-buddy-bubble::after{content:"";position:absolute;right:24px;bottom:-9px;width:16px;height:16px;background:var(--card);border-right:1px solid var(--brown-line);border-bottom:1px solid var(--brown-line);transform:rotate(45deg);border-bottom-right-radius:4px;}
+.ai-buddy-bubble-text{margin:0;font-size:14px;line-height:1.65;color:var(--ink);padding-right:18px;}
+.ai-buddy-bubble-close{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;color:var(--ink-2);font-size:14px;line-height:20px;display:grid;place-items:center;}
+.ai-buddy-bubble-close:hover{color:var(--red);background:rgba(196,103,90,.1);}
+.ai-buddy-panel{
+  position:absolute;right:0;bottom:152px;
+  width:min(400px,calc(100vw - 32px));background:var(--card);
+  border:1px solid var(--brown-line);border-radius:22px;box-shadow:var(--shadow);
+  max-height:calc(100vh - 190px);overflow-y:auto;overflow-x:hidden;
+  animation:buddyPanelIn .28s cubic-bezier(.34,1.3,.64,1) both;
+}
+.ai-buddy-hint{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-2);background:#F7EFE6;border:1px dashed rgba(196,103,90,.28);border-radius:12px;padding:9px 11px;}
+.ai-buddy-head{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--brown-line);}
+.ai-buddy-head-avatar{width:52px;height:52px;background:none;background-position:center;background-size:contain;background-repeat:no-repeat;flex-shrink:0;filter:drop-shadow(0 2px 3px rgba(84,68,63,.18));}
+.ai-buddy-head-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.ai-buddy-head-txt strong{font-size:15px;color:var(--ink);letter-spacing:.02em;}
+.ai-buddy-head-txt span{font-size:12px;color:var(--ink-2);}
+.ai-buddy-head-close{margin-left:auto;width:30px;height:30px;border-radius:50%;color:var(--ink-2);font-size:18px;line-height:30px;display:grid;place-items:center;}
+.ai-buddy-head-close:hover{color:var(--red);background:rgba(196,103,90,.1);}
+.ai-buddy-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;}
+.ai-buddy-tip{margin:0;font-size:14px;line-height:1.7;color:var(--ink);}
+.ai-buddy-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.ai-buddy-actions button{
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  background:var(--card);color:var(--red);box-shadow:inset 0 0 0 1.5px rgba(196,103,90,.32);
+  transition:background .16s ease,transform .16s ease;
+}
+.ai-buddy-actions button:hover{background:#fff;box-shadow:inset 0 0 0 1.5px var(--red);transform:translateY(-1px);}
+.ai-buddy-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.ai-buddy-chips button{
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:#F7EFE6;color:var(--ink-2);box-shadow:inset 0 0 0 1px rgba(84,68,63,.12);
+}
+.ai-buddy-chips button:hover{color:var(--red);background:rgba(196,103,90,.08);}
+.ai-buddy-answer{background:#F7EFE6;border:1px solid var(--brown-line);border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.7;color:var(--ink);}
+.ai-suggest{display:flex;flex-wrap:wrap;gap:8px;}
+.ai-suggest button{padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:#F7EFE6;color:var(--ink-2);box-shadow:inset 0 0 0 1px rgba(84,68,63,.12);font-family:inherit;}
+.ai-suggest button:hover{color:var(--red);background:rgba(196,103,90,.08);}
+.ai-buddy-chat{display:flex;flex-direction:column;gap:8px;}
+.ai-chat-log{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;}
+.ai-chat-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.65;white-space:pre-line;}
+.ai-chat-msg.ai{background:#F7EFE6;color:var(--ink);align-self:flex-start;border:1px solid var(--brown-line);border-bottom-left-radius:4px;}
+.ai-chat-msg.me{background:var(--brown);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.ai-chat-input{display:flex;gap:8px;}
+.ai-chat-input input{flex:1;min-width:0;height:40px;padding:0 13px;border:1px solid var(--brown-line);border-radius:999px;background:#fff;color:var(--ink);font-size:13.5px;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ai-chat-input input::placeholder{color:var(--ink-2);}
+.ai-chat-input button{flex-shrink:0;height:40px;padding:0 16px;border-radius:999px;background:var(--brown);color:#fff;font-weight:700;font-size:13px;font-family:inherit;}
+.ai-chat-input button:hover{background:var(--red);}
+@keyframes buddyFloat{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+@keyframes buddyPop{from{transform:scale(.35);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes buddyWave{0%,100%{transform:rotate(0);}25%{transform:rotate(-8deg) translateY(-2px);}60%{transform:rotate(7deg) translateY(-1px);}}
+@keyframes buddyCelebrate{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-14px) scale(1.1) rotate(-3deg);}60%{transform:translateY(0) scale(.97);}100%{transform:translateY(0) scale(1);}}
+@keyframes buddyTalk{0%,100%{transform:scale(1) translateY(0);}50%{transform:scale(1.03) translateY(-2px);}}
+@keyframes buddyTiltConfused{0%,100%{transform:rotate(-8deg);}}
+@keyframes buddyGiggle{0%,100%{transform:rotate(0) scale(1);}30%{transform:rotate(4deg) scale(1.04);}60%{transform:rotate(-3deg) scale(1.02);}}
+@keyframes buddyPanelIn{from{transform:translateY(14px) scale(.96);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+@keyframes buddyGlowPulse{
+  0%,100%{filter:drop-shadow(0 0 8px rgba(232,184,75,.6)) drop-shadow(0 0 16px rgba(232,184,75,.35)) drop-shadow(0 10px 10px rgba(84,68,63,.20));}
+  50%{filter:drop-shadow(0 0 16px rgba(232,184,75,.95)) drop-shadow(0 0 34px rgba(232,184,75,.6)) drop-shadow(0 10px 12px rgba(84,68,63,.20));}
+}
+@media (prefers-reduced-motion:reduce){
+  .ai-buddy-fab{animation:none !important;}
+  .ai-buddy-panel,.ai-buddy-bubble{transition:none !important;}
+}
+@media(max-width:760px){
+  .ai-buddy{right:14px;bottom:14px;}
+  .ai-buddy-fab{width:116px;height:116px;}
+  .ai-buddy-bubble{width:230px;max-width:230px;bottom:128px;}
+  .ai-buddy-panel{bottom:128px;max-height:calc(100vh - 160px);}
+}
+</style>
+<!-- ===== AI 解说助手 · 小茉莉 ===== -->
+<div class="ai-buddy" id="aiBuddy" aria-live="polite">
+  <button class="ai-buddy-fab" id="aiBuddyFab" type="button" aria-label="打开日记助手" aria-expanded="false">
+    <img class="ai-buddy-img" src="../images/985865edcd8de978.png" alt="小茉莉助手">
+  </button>
+  <div class="ai-buddy-bubble" id="aiBuddyBubble" role="status">
+    <button class="ai-buddy-bubble-close" id="aiBubbleClose" type="button" aria-label="关闭提示">×</button>
+    <p class="ai-buddy-bubble-text" id="aiBubbleText"></p>
+  </div>
+  <aside class="ai-buddy-panel" id="aiBuddyPanel" role="dialog" aria-label="日记助手面板" hidden>
+    <header class="ai-buddy-head">
+      <div class="ai-buddy-head-avatar" id="aiBuddyAvatar"></div>
+      <div class="ai-buddy-head-txt">
+        <strong>小茉莉 · 日记助手</strong>
+        <span id="aiBuddyPageLabel">首页</span>
+      </div>
+      <button class="ai-buddy-head-close" id="aiBuddyClose" type="button" aria-label="关闭面板">×</button>
+    </header>
+    <div class="ai-buddy-body">
+      <p class="ai-buddy-hint">我能帮你写日记、按景点找日记、打开八景打卡或个人中心，也可以回闽都胜迹主站。</p>
+      <p class="ai-buddy-tip" id="aiBuddyTip"></p>
+      <div class="ai-buddy-actions" id="aiBuddyActions"></div>
+      <div class="ai-buddy-chips" id="aiBuddyChips"></div>
+      <div class="ai-buddy-answer" id="aiBuddyAnswer" hidden></div>
+      <div class="ai-suggest" id="aiSuggest"></div>
+      <div class="ai-buddy-chat" id="aiChat">
+        <div class="ai-chat-log" id="aiChatLog"></div>
+        <div class="ai-chat-input">
+          <input id="aiChatInput" type="text" placeholder="试试：写日记 / 上下杭 / 八景打卡" autocomplete="off">
+          <button id="aiChatSend" type="button">发送</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+<script>
+/* ===== AI 解说助手 · 小茉莉（本地关键词导航，不接 API） ===== */
+(function(){
+  "use strict";
+  var root=document.getElementById('aiBuddy');
+  if(!root) return;
+  var fab=document.getElementById('aiBuddyFab');
+  var bubble=document.getElementById('aiBuddyBubble');
+  var bubbleText=document.getElementById('aiBubbleText');
+  var panel=document.getElementById('aiBuddyPanel');
+  var labelEl=document.getElementById('aiBuddyPageLabel');
+  var tipEl=document.getElementById('aiBuddyTip');
+  var actionsEl=document.getElementById('aiBuddyActions');
+  var chipsEl=document.getElementById('aiBuddyChips');
+  var answerEl=document.getElementById('aiBuddyAnswer');
+  var avatar=document.getElementById('aiBuddyAvatar');
+  var logEl=document.getElementById('aiChatLog');
+  var inputEl=document.getElementById('aiChatInput');
+  var sendEl=document.getElementById('aiChatSend');
+  var suggestEl=document.getElementById('aiSuggest');
+  var fabImg=fab?fab.querySelector('img'):null;
+  /* 状态/表情注册表：状态名 -> 图片地址（由补丁脚本注入 data URI） */
+  var MOOD_IMG={"default": "../images/985865edcd8de978.png", "happy": "../images/c9323183b1e8dfdc.png", "talk": "../images/83e4b19f8cab04bb.png", "confused": "../images/58e12f7e0f3b229d.png"};
+  var currentMood='default';
+  var moodTimer=null;
+  function setMood(name){
+    name=name||'default';
+    currentMood=name;
+    root.dataset.mood=name;
+    var src=MOOD_IMG[name]||MOOD_IMG['default']||(fabImg?fabImg.src:'');
+    if(fabImg) fabImg.src=src;
+    if(avatar) avatar.style.backgroundImage='url("'+src+'")';
+    fab.classList.toggle('mood-confused', name==='confused');
+  }
+  /* 临时表情：若干秒后自动回到默认（说话/庆祝等持续状态除外） */
+  function flashMood(name, ms){
+    setMood(name);
+    if(name==='happy'){
+      fab.classList.remove('celebrate'); void fab.offsetWidth; fab.classList.add('celebrate');
+    }
+    if(moodTimer) clearTimeout(moodTimer);
+    moodTimer=setTimeout(function(){ setMood('default'); }, ms||2500);
+  }
+  if(avatar && fab){ avatar.style.backgroundImage='url("'+fab.querySelector('img').src+'")'; }
+
+  var PAGE_LABEL={feed:'我的日记',spots:'八景打卡',stats:'个人中心',compose:'写日记',home:'闽都胜迹主站'};
+  var TIPS={
+    feed:'写下今天的经历，也可以按景点筛选，只看某一处的日记。',
+    spots:'八景打卡图鉴在这里，看看还差哪一处没集齐。',
+    stats:'个人中心可以管理你的日记与设置。',
+    compose:'写日记时选择关联景点，以后就能按地点找回这段回忆。'
+  };
+  var currentPage='feed';
+  var currentSite=null;
+  var bubbleTimer=null;
+  var seenPages={};
+  var chatHistory=[];
+  var DRAG_KEY='aiBuddyPos';
+  var DOCK_KEY='aiBuddyDock';
+  var DOCK_VISIBLE=56;
+  var DOCK_THRESHOLD=38;
+  var wasDocked=false, dockSide=null;
+  var dragging=false, moved=false, justDragged=false;
+  var dragSX=0, dragSY=0, dragOX=0, dragOY=0;
+
+  /* 本地可跳转的页面与关键词 */
+  var PAGES=[
+    {nav:'feed', label:'我的日记', words:['我的日记','查看日记','看日记','日记列表','手账','日记本']},
+    {nav:'spots', label:'八景打卡', words:['打卡','图鉴','印章','集章','八景','景点卡片','打卡进度']},
+    {nav:'stats', label:'个人中心', words:['个人中心','设置','我的资料','账号']},
+    {nav:'home', label:'闽都胜迹主站', words:['主站','回主站','返回主站','首页','主页','主页面','回到主站']}
+  ];
+  var SUGGEST=[
+    '写日记','查看我的日记','八景打卡','个人中心',
+    '三坊七巷的日记','上下杭的日记','我的打卡进度','返回主站','你好'
+  ];
+  /* 固定景点索引：不依赖页面内 SITES 的作用域，保证关键词一定能直达 */
+  var SITE_INDEX=[
+    {id:'sanfangqixiang', name:'三坊七巷', short:'坊巷', alias:['三坊','七巷','南后街','林觉民','严复故居']},
+    {id:'yushanbaita', name:'于山白塔', short:'于山', alias:['白塔','定光寺','戚公祠','状元峰','平远台','大士殿']},
+    {id:'shangxiahang', name:'上下杭', short:'上下杭', alias:['双杭','三通桥','张真君','尚书庙','星安桥','金银里','建郡会馆']},
+    {id:'yantaishan', name:'烟台山', short:'烟台山', alias:['洋楼','石厝教堂','乐群路','领事馆','乐群路','爱情岛']},
+    {id:'hualinsi', name:'华林寺', short:'华林', alias:['华林寺大殿','斗拱','梭柱','榫卯','驼峰梁架']},
+    {id:'xichansi', name:'西禅寺', short:'西禅', alias:['宋荔','报恩塔','罗汉堂','玉佛楼','观音阁','大雄宝殿']},
+    {id:'minjiangzhixin', name:'闽江之心', short:'闽江', alias:['中洲岛','爱情岛','解放大桥','青年会','闽江文化展馆']},
+    {id:'gushanyongquansi', name:'鼓山涌泉寺', short:'鼓山', alias:['涌泉寺','陶塔','天王殿','摩崖石刻','喝水岩','放生池','山门群']}
+  ];
+
+  function clamp(v,min,max){ return Math.min(Math.max(v,min),max); }
+  function norm(s){ return String(s||'').replace(/\s+/g,'').toLowerCase(); }
+  /* 编辑距离（错别字/漏字/近形字兜底） */
+  function lev(a,b){
+    var m=a.length,n=b.length,d=[],i,j;
+    for(i=0;i<=m;i++) d[i]=[i];
+    for(j=0;j<=n;j++) d[0][j]=j;
+    for(i=1;i<=m;i++) for(j=1;j<=n;j++){
+      d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+    }
+    return d[m][n];
+  }
+  function sim(a,b){
+    a=norm(a); b=norm(b);
+    if(!a||!b) return 0;
+    if(a===b) return 1;
+    if(a.indexOf(b)>=0||b.indexOf(a)>=0) return 0.9;
+    return 1-lev(a,b)/Math.max(a.length,b.length);
+  }
+  function loadSavedPos(){
+    try{
+      var p=JSON.parse(localStorage.getItem(DRAG_KEY));
+      if(p && typeof p.left==='number' && typeof p.top==='number'){
+        root.style.left=p.left+'px'; root.style.top=p.top+'px';
+        root.style.right='auto'; root.style.bottom='auto';
+      }
+    }catch(e){}
+  }
+  function savePos(){
+    try{
+      localStorage.setItem(DRAG_KEY, JSON.stringify({
+        left:parseFloat(root.style.left)||0, top:parseFloat(root.style.top)||0
+      }));
+    }catch(e){}
+  }
+  function currentBuddyTop(){
+    var t=parseFloat(root.style.top);
+    if(!isFinite(t)){ t=root.getBoundingClientRect().top; }
+    var fh=fab.offsetHeight||140;
+    return clamp(t, 12, Math.max(12, window.innerHeight-fh-12));
+  }
+  function dockTo(side, save){
+    if(!side) return;
+    closePanel();
+    var fw=fab.offsetWidth||140;
+    var visible=Math.min(DOCK_VISIBLE, Math.max(44, fw*0.42));
+    var off=Math.max(0, fw-visible);
+    var top=currentBuddyTop();
+    root.classList.add('edge-docked');
+    root.dataset.edge=side;
+    root.style.top=top+'px'; root.style.bottom='auto';
+    if(side==='right'){ root.style.left='auto'; root.style.right=(-off)+'px'; }
+    else{ root.style.left=(-off)+'px'; root.style.right='auto'; }
+    if(save){ try{ localStorage.setItem(DOCK_KEY, side); }catch(e){} }
+  }
+  function undockTo(left, top, remember){
+    root.classList.remove('edge-docked');
+    delete root.dataset.edge;
+    var fw=fab.offsetWidth||140, fh=fab.offsetHeight||140;
+    var vw=window.innerWidth, vh=window.innerHeight;
+    root.style.left=clamp(left,0,Math.max(0,vw-fw))+'px';
+    root.style.top=clamp(top,12,Math.max(12,vh-fh-12))+'px';
+    root.style.right='auto'; root.style.bottom='auto';
+    if(remember){ try{ localStorage.setItem(DOCK_KEY,'none'); }catch(e){} }
+  }
+  function popOut(side){
+    var fw=fab.offsetWidth||140;
+    var left=(side==='left') ? 22 : Math.max(0, window.innerWidth-fw-22);
+    undockTo(left, currentBuddyTop(), true);
+  }
+  function maybeDock(){
+    var r=root.getBoundingClientRect();
+    if(r.left<=DOCK_THRESHOLD){ dockTo('left',true); return; }
+    if(window.innerWidth-r.right<=DOCK_THRESHOLD){ dockTo('right',true); return; }
+    try{ localStorage.setItem(DOCK_KEY,'none'); }catch(e){}
+    savePos();
+  }
+  function initDock(){
+    var saved=null;
+    try{ saved=localStorage.getItem(DOCK_KEY); }catch(e){}
+    if(saved==='left'||saved==='right') dockTo(saved,false);
+    else if(saved==='none'){ root.classList.remove('edge-docked'); delete root.dataset.edge; }
+    else dockTo('right',true);
+  }
+  loadSavedPos();
+  initDock();
+
+  function activePage(){
+    var a=document.querySelector('.nav-tab.active');
+    return a ? a.getAttribute('data-page') : 'feed';
+  }
+  function detectSite(){
+    try{
+      if(typeof state==='undefined' || !state || !state.filter || !state.filter.spot || state.filter.spot==='all') return null;
+      return (typeof spotById==='function')?spotById(state.filter.spot):null;
+    }catch(e){ return null; }
+  }
+  function showBubble(text, sticky){
+    bubbleText.textContent=text;
+    bubble.classList.add('show');
+    if(bubbleTimer) clearTimeout(bubbleTimer);
+    if(!sticky){ bubbleTimer=setTimeout(function(){ bubble.classList.remove('show'); }, 9000); }
+  }
+  function hideBubble(){ if(bubbleTimer) clearTimeout(bubbleTimer); bubble.classList.remove('show'); }
+
+  function renderActions(){
+    actionsEl.innerHTML='';
+    function addBtn(label, fn){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=label;
+      b.addEventListener('click', fn);
+      actionsEl.appendChild(b);
+    }
+    addBtn('写日记', function(){ if(typeof openCompose==='function') openCompose(); });
+    addBtn('我的日记', function(){ if(typeof navigate==='function') navigate('feed'); });
+    addBtn('八景打卡', function(){ if(typeof navigate==='function') navigate('spots'); });
+    addBtn('个人中心', function(){ if(typeof navigate==='function') navigate('stats'); });
+    addBtn('返回主站', function(){ goMainSite(); });
+  }
+  function renderChips(){
+    chipsEl.innerHTML=''; answerEl.hidden=true; answerEl.textContent='';
+    var sp=detectSite();
+    if(!sp) return;
+    var cnt=0;
+    try{ if(typeof DB!=='undefined' && DB.posts) cnt=DB.posts.filter(function(p){return (p.spotIds||[]).indexOf(sp.id)>=0;}).length; }catch(e){}
+    var items=[
+      {k:'简介', v:sp.desc||''},
+      {k:'亮点', v:(sp.highlights||[]).join('、')},
+      {k:'日记', v:'已记录 '+cnt+' 篇关于'+sp.name+'的日记。'}
+    ];
+    items.forEach(function(it){
+      var c=document.createElement('button');
+      c.type='button'; c.textContent=it.k;
+      c.setAttribute('data-v', it.v);
+      chipsEl.appendChild(c);
+    });
+  }
+
+  /* ===== 本地关键词解析 ===== */
+  function matchPage(q){
+    var best=null, bestScore=0;
+    for(var i=0;i<PAGES.length;i++){
+      var w=PAGES[i].words;
+      for(var j=0;j<w.length;j++){
+        if(q.indexOf(w[j])>=0) return PAGES[i];
+        var sc=sim(q,w[j]);
+        if(sc>bestScore){ bestScore=sc; best=PAGES[i]; }
+      }
+    }
+    return bestScore>=0.55?best:null;
+  }
+  function matchTarget(q){
+    /* 第一段：站点名/简称被完整包含 → 判定为站点意图，避免站点名里的点位名把它带偏到点位 */
+    var siteExact=null, exactScore=0;
+    if(typeof SITES!=='undefined' && SITES && SITES.length){
+      SITES.forEach(function(st){
+        [st.name, st.short].forEach(function(h){
+          if(!h) return;
+          var hn=norm(h);
+          if(q.indexOf(hn)>=0 && hn.length>exactScore){ exactScore=hn.length; siteExact={type:'site', site:{id:st.id,name:st.name}}; }
+        });
+      });
+    }
+    if(siteExact) return siteExact;
+
+    /* 第二段：真实点位匹配（子串 + 模糊），命中点位就直达点位详情，不落到大景点封面 */
+    var point=null, pointScore=0;
+    if(typeof SITES!=='undefined' && SITES && SITES.length){
+      for(var i=0;i<SITES.length;i++){
+        var st=SITES[i];
+        for(var p=0;p<st.points.length;p++){
+          var pt=st.points[p];
+          if(!pt.name) continue;
+          var pn=norm(pt.name);
+          var hit=q.indexOf(pn)>=0 || pn.indexOf(q)>=0;
+          var sc=hit?0.92:sim(q,pt.name);
+          if(sc>pointScore){ pointScore=sc; point={type:'point', site:{id:st.id,name:st.name}, pointIndex:p, point:pt}; }
+        }
+      }
+    }
+    if(point && pointScore>=0.55) return point;
+
+    /* 第三段：都没命中时再做站点模糊兜底；SITES 不可用时退回内置索引 */
+    var site=null, siteScore=0;
+    if(typeof SITES!=='undefined' && SITES && SITES.length){
+      SITES.forEach(function(st){
+        [st.name, st.short].forEach(function(h){
+          if(!h) return;
+          var hn=norm(h);
+          var hit=q.indexOf(hn)>=0 || hn.indexOf(q)>=0;
+          var sc=hit?0.92:sim(q,h);
+          if(sc>siteScore){ siteScore=sc; site={type:'site', site:{id:st.id,name:st.name}}; }
+        });
+      });
+    } else {
+      SITE_INDEX.forEach(function(s){
+        var heads=[s.name,s.short].concat(s.alias||[]);
+        heads.forEach(function(h){
+          if(!h) return;
+          var hn=norm(h);
+          var hit=q.indexOf(hn)>=0 || hn.indexOf(q)>=0;
+          var sc=hit?0.92:sim(q,h);
+          if(sc>siteScore){ siteScore=sc; site={type:'site', site:{id:s.id,name:s.name}}; }
+        });
+      });
+    }
+    if(site && siteScore>=0.5) return site;
+    return null;
+  }
+  var Q3D=['3d','模型','全屏','场景','全景','三维','立体'];
+  function has3d(q){ for(var i=0;i<Q3D.length;i++){ if(q.indexOf(Q3D[i])>=0) return true; } return false; }
+  var INFO_WORDS=['简介','介绍','怎么来','交通','路线','看点','有什么','历史','门票','方位','描述','概览','讲解','故事','特色','位置','在哪','多大','多久','攻略'];
+  function hasInfo(q){ for(var i=0;i<INFO_WORDS.length;i++){ if(q.indexOf(INFO_WORDS[i])>=0) return true; } return false; }
+  var SAY={
+    hello:['你好','您好','嗨','哈喽','hello','早上好','下午好','晚上好','在吗'],
+    thanks:['谢谢','感谢','辛苦了','多谢','谢啦'],
+    bye:['再见','拜拜','下次聊','先走了']
+  };
+  function matchSay(q){
+    for(var k in SAY){ for(var i=0;i<SAY[k].length;i++){ if(q.indexOf(SAY[k][i])>=0) return k; } }
+    return null;
+  }
+  function classify(text){
+    var q=norm(text);
+    var target=matchTarget(q);
+    if(target && /日记|手账|足迹|记录/.test(q)) return {type:'site', site:target.site};
+    var say=matchSay(q);
+    if(say) return {type:'say', say:say};
+    if(/帮助|你会什么|你能做什么|怎么用|功能|会干啥|有什么功能/.test(q)) return {type:'help'};
+    if(/全部景点|所有景点|景点列表|有哪些景点|菜单|八个站|八处|胜迹列表/.test(q)) return {type:'list'};
+    if(/写日记|记日记|写一篇|新建日记|新增日记/.test(q)) return {type:'compose'};
+    if(/日记|手账|看日记|查看日记|我的日记|足迹/.test(q)) return {type:'viewdiary'};
+    if(/打卡|图鉴|印章|集章|八景|景点卡片/.test(q)) return {type:'page', nav:'spots', label:'八景打卡'};
+    if(/个人中心|设置|我的资料/.test(q)) return {type:'page', nav:'stats', label:'个人中心'};
+    if(/主站|回主站|返回主站|首页|主页|主页面|回到主站/.test(q)) return {type:'page', nav:'home', label:'闽都胜迹主站'};
+    if(/进度|看了多少|集了几个|盖章|足迹|完成多少|学习进度|已读|印章数/.test(q)) return {type:'progress'};
+    if(/糖画|油纸伞|熬糖|制伞|游戏/.test(q)) return {type:'page', nav:'home', label:'闽都胜迹主站'};
+    var target=matchTarget(q);
+    if(target){
+      if(hasInfo(q)) return {type:'info', site:target.site, point:target.point, target:target};
+      if(has3d(q)) return {type:'3d', site:target.site};
+      return target;
+    }
+    var pg=matchPage(q);
+    if(pg) return {type:'page', nav:pg.nav, label:pg.label};
+    return {type:'none'};
+  }
+
+  function sayReply(k){
+    if(k==='thanks') return '不客气～祝你逛得开心！';
+    if(k==='bye') return '再见啦，下次再来逛闽都胜迹～';
+    return '你好呀～想逛哪个景点，直接告诉我名字就行。';
+  }
+  function helpReply(){
+    return '我能帮你：① 写一篇闽都日记；② 查看或按景点筛选日记；③ 打开八景打卡图鉴；④ 看个人中心；⑤ 输入景点名只看该地点日记；⑥ 返回闽都胜迹主站。直接说想做的事就行。';
+  }
+  function listReply(){
+    return '八处胜迹：'+SITE_INDEX.map(function(s){return s.name;}).join('、')+'。输入名字我带你去。';
+  }
+  function progressReply(){
+    var total=0, done=0, posts=0;
+    try{
+      if(typeof SPOTS!=='undefined' && SPOTS) total=SPOTS.length;
+      if(typeof DB!=='undefined' && DB && DB.posts){
+        posts=DB.posts.length;
+        var set={};
+        DB.posts.forEach(function(p){ (p.spotIds||[]).forEach(function(id){ set[id]=1; }); });
+        done=Object.keys(set).length;
+      }
+    }catch(e){}
+    return '你已写下 '+posts+' 篇日记，记录了 '+done+'/'+total+' 处景点，继续加油～';
+  }
+  function infoReply(site){
+    var sp=(typeof spotById==='function')?spotById(site.id):null;
+    if(!sp) return '暂时没有这个景点的信息。';
+    var cnt=0;
+    try{ if(typeof DB!=='undefined' && DB.posts) cnt=DB.posts.filter(function(p){return (p.spotIds||[]).indexOf(sp.id)>=0;}).length; }catch(e){}
+    return [sp.name+'｜'+(sp.tagline||''), sp.desc||'', '亮点：'+(sp.highlights||[]).join('、'), '日记：已记录 '+cnt+' 篇。'].join('\n');
+  }
+
+  function clickNav(nav){
+    var btns=document.querySelectorAll('[data-nav="'+nav+'"]');
+    for(var i=0;i<btns.length;i++){ btns[i].click(); return true; }
+    return false;
+  }
+  function navigateTo(name){
+    if(name==='home'){ goMainSite(); return; }
+    if(typeof navigate==='function') navigate(name);
+  }
+
+  /* 打开闽都日记（查看模式，不带 #write） */
+  function openDiaryView(){
+    if(typeof navigate==='function') navigate('feed');
+  }
+  /* 联动主页面讲解音频：解锁音频后播放对应景点解说（主页面会自动压低背景乐） */
+  function playNarration(sid){
+    /* 日记应用内无讲解音频 */
+  }
+  function goMainSite(hash){
+    var url=encodeURI('闽都胜迹图片+解说+模型+小茉莉+趣味游戏+日记完善.html')+(hash||'');
+    try{ if(window.top && window.top!==window){ window.top.location.href=url; return; } }catch(e){}
+    window.location.href=url;
+  }
+  function openSpotDiary(site){
+    var id=site && (site.id||site);
+    if(!id || typeof spotById!=='function' || !spotById(id)) return false;
+    try{ if(typeof state!=='undefined' && state && state.filter) state.filter.spot=id; }catch(e){}
+    var sel=document.getElementById('filterSpot'); if(sel) sel.value=id;
+    if(typeof navigate==='function') navigate('feed');
+    return true;
+  }
+  function doNavigate(cmd){
+    if(cmd.type==='page'){ navigateTo(cmd.nav); }
+    else if(cmd.site){ openSpotDiary(cmd.site); }
+  }
+
+  function renderLog(){
+    if(!logEl) return;
+    logEl.innerHTML='';
+    chatHistory.forEach(function(m){
+      var d=document.createElement('div');
+      d.className='ai-chat-msg '+(m.role==='user'?'me':'ai');
+      d.textContent=m.content;
+      logEl.appendChild(d);
+    });
+    logEl.scrollTop=logEl.scrollHeight;
+  }
+  function pushMsg(role, text){
+    chatHistory.push({role:role, content:text});
+    if(chatHistory.length>12) chatHistory=chatHistory.slice(-12);
+    renderLog();
+  }
+  function renderSuggest(){
+    if(!suggestEl) return;
+    suggestEl.innerHTML='';
+    SUGGEST.forEach(function(s){
+      var b=document.createElement('button');
+      b.type='button'; b.textContent=s;
+      b.addEventListener('click', function(){
+        inputEl.value=s;
+        sendLocal();
+      });
+      suggestEl.appendChild(b);
+    });
+  }
+  function sendLocal(){
+    if(!inputEl) return;
+    var text=inputEl.value.trim();
+    if(!text) return;
+    inputEl.value='';
+    pushMsg('user', text);
+    var cmd=classify(text);
+    switch(cmd.type){
+      case 'say':
+        pushMsg('assistant', sayReply(cmd.say)); renderSuggest(); return;
+      case 'help':
+        pushMsg('assistant', helpReply()); renderSuggest(); return;
+      case 'list':
+        pushMsg('assistant', listReply()); renderSuggest(); return;
+      case 'progress':
+        pushMsg('assistant', progressReply()); renderSuggest(); return;
+      case 'compose':
+        setTalking(true);
+        setTimeout(function(){
+          if(typeof openCompose==='function') openCompose();
+          pushMsg('assistant','好嘞，这就打开写日记～');
+          setTalking(false); flashMood('happy',1500);
+        }, 300);
+        return;
+      case 'viewdiary':
+        setTalking(true);
+        setTimeout(function(){
+          openDiaryView();
+          pushMsg('assistant','好嘞，这就打开你的闽都日记～');
+          setTalking(false); flashMood('happy',1500);
+        }, 300);
+        return;
+      case 'info':
+        setTalking(true);
+        setTimeout(function(){
+          pushMsg('assistant', infoReply(cmd.site));
+          setTalking(false); flashMood('happy',1400);
+          playNarration(cmd.site.id);
+        }, 300);
+        renderSuggest(); return;
+      case 'opengame':
+        setTalking(true);
+        setTimeout(function(){
+          if(typeof openMiniGame==='function') openMiniGame(cmd.key);
+          else goMainSite();
+          pushMsg('assistant','好嘞，这就打开「'+cmd.label+'」～');
+          setTalking(false); flashMood('happy',1600);
+        }, 300);
+        return;
+      case 'none':
+        flashMood('confused',2500);
+        pushMsg('assistant','我还没听懂这句话。可以点下面的建议，或直接输入景点/页面名称，我帮你跳转过去。');
+        renderSuggest(); return;
+      default: break;
+    }
+    var label=cmd.label || (cmd.point?cmd.point.name:cmd.site.name);
+    setTalking(true);
+    setTimeout(function(){
+      doNavigate(cmd);
+      pushMsg('assistant','好的，带你去「'+label+'」～');
+      setTalking(false);
+      flashMood('happy',1600);
+    }, 350);
+  }
+
+  function renderPanel(){
+    labelEl.textContent=PAGE_LABEL[currentPage]||'漫游助手';
+    tipEl.textContent=TIPS[currentPage]||'';
+    renderActions(); renderChips(); renderLog(); renderSuggest();
+  }
+  function onPage(name){
+    currentPage=name; currentSite=detectSite();
+    fab.classList.remove('wave'); void fab.offsetWidth; fab.classList.add('wave');
+    if(!seenPages[name] && name!=='home'){
+      seenPages[name]=1;
+      showBubble(TIPS[name]);
+      if(name==='cover'||name==='point') flashMood('talk',2200);
+    }
+    if(panel && !panel.hidden) renderPanel();
+  }
+
+  function setTalking(on){
+    fab.classList.toggle('is-talking', !!on);
+  }
+  /* 一次性动作播完后自动撤掉类，回到一直循环的浮动，避免被定格在最后一帧 */
+  fab.addEventListener('animationend', function(e){
+    if(e.animationName==='buddyWave'){ fab.classList.remove('wave'); }
+    else if(e.animationName==='buddyCelebrate'){
+      fab.classList.remove('celebrate');
+      if(!fab.classList.contains('is-talking')) setMood('default');
+    }
+    else if(e.animationName==='buddyGiggle'){ fab.classList.remove('giggle'); }
+  });
+  /* 每隔一段时间轻轻轻笑一下，避免一直机械摇摆 */
+  setInterval(function(){
+    if(dragging || !panel.hidden) return;
+    fab.classList.remove('giggle'); void fab.offsetWidth; fab.classList.add('giggle');
+  }, 9000);
+  function closePanel(){
+    if(panel && !panel.hidden){ panel.hidden=true; fab.setAttribute('aria-expanded','false'); }
+  }
+  function togglePanel(){
+    if(panel && !panel.hidden){ closePanel(); return; }
+    renderPanel();
+    panel.hidden=false;
+    fab.setAttribute('aria-expanded','true');
+    hideBubble();
+    clearEntry();
+  }
+  fab.addEventListener('click', function(e){
+    if(justDragged){ justDragged=false; e.stopPropagation(); return; }
+    togglePanel();
+  });
+  fab.addEventListener('pointerdown', function(e){
+    if(e.button!==undefined && e.button!==0) return;
+    dragging=true; moved=false;
+    wasDocked=root.classList.contains('edge-docked');
+    dockSide=wasDocked ? (root.dataset.edge||'right') : null;
+    var r=root.getBoundingClientRect();
+    dragOX=e.clientX-r.left; dragOY=e.clientY-r.top;
+    dragSX=e.clientX; dragSY=e.clientY;
+    fab.classList.add('dragging');
+    root.classList.add('is-dragging');
+    clearEntry();
+    try{ fab.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  fab.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    var dx=e.clientX-dragSX, dy=e.clientY-dragSY;
+    if(Math.abs(dx)+Math.abs(dy)>4){
+      if(!moved){
+        moved=true;
+        if(wasDocked){
+          var r=root.getBoundingClientRect();
+          undockTo(r.left,r.top,false);
+        }
+      }
+    }
+    var w=root.offsetWidth, h=root.offsetHeight;
+    var vw=window.innerWidth, vh=window.innerHeight;
+    var left=clamp(e.clientX-dragOX, 0, Math.max(0,vw-w));
+    var top=clamp(e.clientY-dragOY, 0, Math.max(0,vh-h));
+    root.style.left=left+'px'; root.style.top=top+'px';
+    root.style.right='auto'; root.style.bottom='auto';
+  });
+  function endDrag(){
+    if(!dragging) return;
+    dragging=false;
+    fab.classList.remove('dragging');
+    root.classList.remove('is-dragging');
+    justDragged=moved;
+    if(moved){
+      maybeDock();
+    }else if(wasDocked){
+      popOut(dockSide||'right');
+    }else{
+      savePos();
+    }
+    wasDocked=false; dockSide=null;
+  }
+  fab.addEventListener('pointerup', endDrag);
+  fab.addEventListener('pointercancel', endDrag);
+
+  document.getElementById('aiBuddyClose').addEventListener('click', function(){
+    panel.hidden=true; fab.setAttribute('aria-expanded','false');
+  });
+  document.addEventListener('pointerdown', function(e){
+    if(panel && !panel.hidden && root && !root.contains(e.target)) closePanel();
+  }, true);
+  window.addEventListener('resize', function(){
+    if(root.classList.contains('edge-docked')){
+      dockTo(root.dataset.edge||'right', false);
+    }else{
+      var r=root.getBoundingClientRect();
+      root.style.left=clamp(r.left,0,Math.max(0,window.innerWidth-root.offsetWidth))+'px';
+      root.style.top=clamp(r.top,12,Math.max(12,window.innerHeight-root.offsetHeight-12))+'px';
+    }
+  });
+  document.getElementById('aiBubbleClose').addEventListener('click', hideBubble);
+  chipsEl.addEventListener('click', function(e){
+    var c=e.target.closest('[data-chip]') || e.target.closest('button[data-v]');
+    if(!c) return;
+    answerEl.hidden=false;
+    answerEl.textContent=c.getAttribute('data-v');
+  });
+  if(sendEl) sendEl.addEventListener('click', sendLocal);
+  if(inputEl) inputEl.addEventListener('keydown', function(e){ if(e.key==='Enter') sendLocal(); });
+
+  window.addEventListener('keydown', function(e){
+    if(e.key==='Escape' && panel && !panel.hidden){ panel.hidden=true; fab.setAttribute('aria-expanded','false'); }
+  });
+
+  var obs=new MutationObserver(function(){
+    var p=activePage();
+    if(p!==currentPage) onPage(p);
+  });
+  obs.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+
+
+  setTimeout(function(){
+    fab.classList.add('is-ready','is-entry');
+    flashMood('talk',2200);
+    showBubble('你好呀，我是小茉莉～在日记里我可以帮你写日记、找地点足迹，或者回闽都胜迹主站。', true);
+  }, 900);
+  var entryTimer=setTimeout(function(){ fab.classList.remove('is-entry'); }, 9000);
+  function clearEntry(){ fab.classList.remove('is-entry'); if(entryTimer) clearTimeout(entryTimer); }
+})();
+
+</script>
+</body>
+</html>
