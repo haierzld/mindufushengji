@@ -459,7 +459,8 @@ function __failLoad(el){
   el.classList.add('failed');
   var bar=document.getElementById('loadBar'); if(bar) bar.style.background='#C4675A';
 }
-new THREE.GLTFLoader().load('../models/yantai.glb', gltf => {
+(function(){
+  var onLoad = function(gltf){
   const m = gltf.scene;
   m.scale.setScalar(SCALE);
 
@@ -492,11 +493,37 @@ new THREE.GLTFLoader().load('../models/yantai.glb', gltf => {
   setNight(night);
   const loadingEl = document.getElementById('loading');
   if (loadingEl) __finishLoad(loadingEl);
-}, p => { __updateLoadProgress(p); }, err => {
+};
+  var onErr = function(err){
   __failLoad(document.getElementById('loading'));
   const el = document.getElementById('loading');
   if (el) el.textContent = '模型载入失败：' + (err && err.message ? err.message : err);
-});
+};
+  function loadChunks(){
+    var loaded=0, total=0;
+    function grab(url){
+      return fetch(url).then(function(r){
+        var len=Number(r.headers.get('content-length'))||0;
+        return r.arrayBuffer().then(function(b){
+          loaded+=b.byteLength; total+=len||b.byteLength;
+          __updateLoadProgress({loaded:loaded,total:total});
+          return b;
+        });
+      });
+    }
+    Promise.all([grab('../models/_chunks/yantai.part1'),grab('../models/_chunks/yantai.part2')])
+      .then(function(bufs){
+        var a=new Uint8Array(bufs[0].byteLength+bufs[1].byteLength);
+        a.set(new Uint8Array(bufs[0]),0);
+        a.set(new Uint8Array(bufs[1]),bufs[0].byteLength);
+        new THREE.GLTFLoader().parse(a.buffer,'',onLoad,onErr);
+      }).catch(onErr);
+  }
+  fetch('../models/yantai.glb',{method:'HEAD'}).then(function(r){
+    if(r.ok) new THREE.GLTFLoader().load('../models/yantai.glb',onLoad,function(p){__updateLoadProgress(p);},onErr);
+    else loadChunks();
+  }).catch(loadChunks);
+})();
 
 function buildContactShadow() {
   const s = 256;
