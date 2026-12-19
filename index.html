@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闽都胜迹 · 福州八处文化漫游</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body class="on-home">
+
+<header class="topbar">
+  <div class="topbar-ink" aria-hidden="true"></div>
+  <div class="brand" id="brandHome">
+    <img class="seal-dot" src="images/c3b4d073fc1acb16.png" alt="闽">
+    <span>闽都胜迹</span>
+  </div>
+  <nav class="mainnav" id="mainNav">
+    <button data-nav="home" class="active">首页</button>
+    <button data-nav="sites">八处胜迹</button>
+    <button data-nav="culture">民俗文化</button>
+    <button data-nav="food">特色美食</button>
+    <button data-nav="trail">我的足迹</button>
+    <button data-nav="games">趣味游戏</button>
+  </nav>
+  <div class="topbar-right">
+    <button class="icon-btn" id="soundToggle" aria-label="音乐开关" title="音乐开关">
+      <svg viewBox="0 0 24 24" id="soundIcon" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path id="wave1" d="M15.5 8.5a5 5 0 010 7"/><path id="wave2" d="M18.5 5.5a9 9 0 010 13"/></svg>
+    </button>
+    <button class="icon-btn" id="bagBtn" aria-label="收集袋" title="收集袋">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1.2 11.2a2 2 0 01-2 1.8H9.2a2 2 0 01-2-1.8L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+      <span class="badge" id="bagBadge">0</span>
+    </button>
+    <button class="icon-btn avatar-btn" id="userAvatarBtn" aria-label="写日记" title="我的头像 · 写日记">
+      <img src="images/0f7d22d42f80f7f6.png" alt="我的头像">
+    </button>
+    <button class="icon-btn menu-toggle mobile-only-toggle" id="menuToggle" aria-label="菜单">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <button data-nav="home">首页</button>
+  <button data-nav="sites">八处胜迹</button>
+  <button data-nav="culture">民俗文化</button>
+  <button data-nav="food">特色美食</button>
+  <button data-nav="trail">我的足迹</button>
+  <button data-nav="games">趣味游戏</button>
+</div>
+
+<main>
+
+  <!-- ============ 首页 ============ -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-stage" id="heroStage">
+        <div class="hero-layer hero-bg-layer"><img src="images/6a568daf713b8ffa.png" alt="福州古厝日落实景"></div>
+        <div class="hero-layer hero-bird-layer"><img class="hero-bird" alt="" src="images/89dded1a0d16a5f7.png" style="left:27%;top:15%;width:5.2cqw;opacity:0.85;--bird-rot:-6deg;"><img class="hero-bird" alt="" src="images/89dded1a0d16a5f7.png" style="left:34.5%;top:10.5%;width:3.6cqw;opacity:0.7;--bird-rot:4deg;"><img class="hero-bird" alt="" src="images/5378b08e17286294.png" style="left:22%;top:20%;width:3.1cqw;opacity:0.6;--bird-rot:-3deg;"><img class="hero-bird" alt="" src="images/89dded1a0d16a5f7.png" style="left:69%;top:16.5%;width:4.2cqw;opacity:0.8;--bird-rot:5deg;"><img class="hero-bird" alt="" src="images/5378b08e17286294.png" style="left:76.5%;top:23%;width:2.8cqw;opacity:0.6;--bird-rot:2deg;"></div>
+        <div class="hero-layer hero-text-layer">
+          <div class="hero-float hero-float-text">
+            <div class="hero-title-wrap"><img class="hero-title-img" src="images/d0dbc82529432fe1.png" alt="闽都胜迹"><img class="hero-seal" src="images/c6302ccd3298b261.png" alt="福州"></div>
+            <p class="hero-subtitle"><span class="hero-rule-line"></span><span>有福之州 · 闽韵流芳</span><span class="hero-rule-line"></span></p>
+          </div>
+        </div>
+        <button class="hero-layer hero-btn-layer" data-nav="sites" aria-label="探索福州" type="button">
+          <span class="hero-float hero-float-btn"><img class="hero-btn-img" alt="探索福州" src="images/2755f70a446a1c32.png"></span>
+        </button>
+      </div>
+      <button class="scroll-cue" id="heroScrollCue" type="button" aria-label="向下看漫游路线">
+        <span>向下看漫游路线</span>
+        <span class="cue-arrow" aria-hidden="true">↓</span>
+      </button>
+    </div>
+
+    <div class="routesec" id="routeSec">
+      <div class="section-head">
+        <div>
+          <h2>漫游路线 · 八站</h2>
+          <p>点任一站直接进封面，也可以从第一站顺序走。走完一处的全部点位，才能在这一站答题盖章、选下一站。</p>
+        </div>
+        <button class="btn ghost small" id="btnSeq">从第一站顺序漫游</button>
+      </div>
+      <div class="route-stage">
+        <div class="route-map" id="routeMap"></div>
+        <button class="deck-arrow prev" id="deckPrev" type="button" aria-label="上一站">‹</button>
+        <button class="deck-arrow next" id="deckNext" type="button" aria-label="下一站">›</button>
+      </div>
+      <div class="deck-dots" id="deckDots"></div>
+    </div>
+
+    <div class="routesec deck-block" id="cultureDeckSec">
+      <div class="section-head">
+        <div>
+          <h2>民俗文化</h2>
+          <p>闽剧、评话、拗九节……福州人在戏台与节气里的热闹。</p>
+        </div>
+        <button class="btn ghost small" data-nav="culture">查看全部</button>
+      </div>
+      <div class="route-stage">
+        <div class="route-map" id="cultureDeckMap"></div>
+        <button class="deck-arrow prev" id="cultureDeckPrev" type="button" aria-label="上一项">‹</button>
+        <button class="deck-arrow next" id="cultureDeckNext" type="button" aria-label="下一项">›</button>
+      </div>
+      <div class="deck-dots" id="cultureDeckDots"></div>
+    </div>
+
+    <div class="routesec deck-block" id="foodDeckSec">
+      <div class="section-head">
+        <div>
+          <h2>特色美食</h2>
+          <p>鱼丸、肉燕、佛跳墙……一碗一盅里的福州滋味。</p>
+        </div>
+        <button class="btn ghost small" data-nav="food">查看全部</button>
+      </div>
+      <div class="route-stage">
+        <div class="route-map" id="foodDeckMap"></div>
+        <button class="deck-arrow prev" id="foodDeckPrev" type="button" aria-label="上一项">‹</button>
+        <button class="deck-arrow next" id="foodDeckNext" type="button" aria-label="下一项">›</button>
+      </div>
+      <div class="deck-dots" id="foodDeckDots"></div>
+    </div>
+  <footer class="site-foot" id="siteFoot">
+  <img class="foot-pano" alt="" aria-hidden="true" src="images/cb735dff2d398c16.png">
+  <b>闽都胜迹</b> · 福州八处文化漫游<br>
+  封面图与照片可在地点封面页上传本地图片替换。<br>
+  进度保存在本机。
+  
+</footer>
+
+  </section>
+
+  <!-- ============ 八处胜迹（全景地图） ============ -->
+  <section class="page" id="page-sites">
+    <div class="wrap" style="padding-bottom:40px;">
+      <h1 class="page-title">八处胜迹 · 福州全景</h1>
+      <p class="page-sub">八个地点标在福州城的等距山水地图上。按住拖动看别处，滚轮或按钮缩放；点建筑的吊牌或景点标签，可以查看那一处的详情。</p>
+    </div>
+    <div class="sky-layer" aria-hidden="true">
+      <img class="sky-cloud" src="images/d2556ce0b3dc75b5.png" alt="">
+      <div class="sky-crane-track"><img class="sky-crane" src="images/96759c0689d2c36a.png" alt=""></div>
+    </div>
+    <div class="wrap" style="padding-top:0;">
+      <div class="map-stage-wrap" style="display:none;">
+        <div class="map-toolbar">
+          <button id="mapAuto">▶ 自动导览</button>
+          <button id="mapRotate">⟳ 旋转</button>
+          <button id="mapReset">⟲ 复位</button>
+          <button id="mapClear">清空进度</button>
+        </div>
+        <div class="map-hint">拖动平移 · 滚轮缩放 · 点吊牌进入漫游</div>
+        <div class="map-viewport" id="mapViewport">
+          <div class="map-canvas" id="mapCanvas">
+            <div class="map-plate">
+              <div class="map-mount" style="left:8%;top:14%;width:26%;height:22%;"></div>
+              <div class="map-mount" style="left:64%;top:8%;width:30%;height:24%;"></div>
+              <div class="map-mount" style="left:70%;top:62%;width:24%;height:22%;"></div>
+              <div class="map-river" style="left:36%;top:0;width:9%;height:100%;transform:rotate(9deg);"></div>
+              <div class="map-river" style="left:0;top:70%;width:70%;height:8%;transform:rotate(-4deg);opacity:.6;"></div>
+            </div>
+            <div id="mapMarkers"></div>
+          </div>
+        </div>
+        <div class="map-pop" id="mapPop">
+          <h4 id="mpTitle"></h4>
+          <p id="mpDesc"></p>
+          <div class="row">
+            <button id="mpEnter">进入漫游</button>
+            <button id="mpClose" style="background:rgba(217,137,126,.16);color:var(--accent);flex:0 0 74px;">关闭</button>
+          </div>
+        </div>
+      </div>
+      <div class="fm-map-frame" id="fmMapFrame">
+        <iframe id="fzMap" title="福州交互地图" src="apps/map.html" allow="fullscreen" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 地点封面 ============ -->
+  <section class="page" id="page-cover">
+    <div id="coverRoot"></div>
+  </section>
+
+  <!-- ============ 点位页 ============ -->
+  <section class="page" id="page-point">
+    <div id="pointRoot"></div>
+  </section>
+
+  <!-- ============ 民俗文化 ============ -->
+  <section class="page" id="page-culture">
+    <div class="wrap">
+      <div class="menu-sheet">
+        <div class="menu-masthead">
+          <div class="menu-watermark">风俗</div>
+          <div class="menu-heading">
+            <div class="menu-eyebrow">MENU · 民俗卷</div>
+            <h1 class="menu-title">闽都风俗 <span>FOLK CUSTOMS</span></h1>
+          </div>
+          <div class="menu-vertical">俗随土，礼传家</div>
+        </div>
+        <div class="menu-rule"></div>
+        <div class="menu-list" id="cultureGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 特色美食 ============ -->
+  <section class="page" id="page-food">
+    <div class="wrap">
+      <div class="menu-sheet">
+        <div class="menu-masthead">
+          <div class="menu-watermark">食谱</div>
+          <div class="menu-heading">
+            <div class="menu-eyebrow">MENU · 食味卷</div>
+            <h1 class="menu-title">闽味寻踪 <span>SIGNATURE DISHES</span></h1>
+          </div>
+          <div class="menu-vertical">味本味，菜有典</div>
+        </div>
+        <div class="menu-rule"></div>
+        <div class="menu-list" id="foodGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 趣味游戏 ============ -->
+  <section class="page" id="page-games">
+    <div class="wrap">
+      <div class="games-head">
+        <div class="games-eyebrow">FOLK GAMES · 坊巷手作</div>
+        <h1 class="page-title">趣味手作 · 小游戏</h1>
+        <p class="page-sub">把糖画与油纸伞的手艺装进屏幕。看一看老福州的街巷手艺，再亲手试一试——点开封面下方的「开始游戏」，在糖画与油纸伞之间，体验闽都非遗的温度。</p>
+      </div>
+      <div class="games-grid">
+        <article class="game-card">
+          <div class="game-cover">
+            <img src="images/c3feb70713a6a454.png" alt="三坊七巷糖画记 游戏封面">
+            <span class="game-badge">非遗手作 · 糖画</span>
+          </div>
+          <h2>三坊七巷 · 糖画记</h2>
+          <p class="game-desc">以勺为笔，以糖为墨。在青石板上勾勒花鸟鱼龙，画完还能把这份甜带回家。</p>
+          <button class="game-start-btn" data-game="tanghua" aria-label="开始游戏：三坊七巷糖画记" type="button">
+            <img src="images/218cf3e8d6a952d2.png" alt="开始游戏">
+          </button>
+          <p class="game-tip">点击画面开始熬糖作画</p>
+        </article>
+        <article class="game-card">
+          <div class="game-cover">
+            <img src="images/87a2b2d884777ccc.png" alt="油纸伞制作记游戏封面" loading="lazy">
+            <div class="game-badge">非遗手作 · 油纸伞</div>
+          </div>
+          <h2>油纸伞制作记</h2>
+          <p class="game-desc">以竹为骨，以纸为面，以油为魂。走进制伞铺，亲手完成一把烟雨里的油纸伞。</p>
+          <button class="game-start-btn" data-game="umbrella" aria-label="开始游戏：油纸伞制作记" type="button">
+            <img src="images/218cf3e8d6a952d2.png" alt="开始游戏" loading="lazy">
+          </button>
+          <p class="game-tip">点击画面开始制伞</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 我的足迹 ============ -->
+  <section class="page" id="page-trail">
+    <div class="wrap">
+      <h1 class="page-title">我的足迹</h1>
+      <p class="page-sub">这一趟走到的点位、读过的知识点、盖下的印章和每处的答题正确率都记在这里。进度只存在这台电脑上，换设备不会同步。</p>
+      <div id="trailRoot"></div>
+    </div>
+  </section>
+
+
+<!-- 游戏全屏弹层 -->
+<div class="game-modal" id="gameModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="小游戏">
+  <div class="game-modal-bar">
+    <h3 id="gameModalTitle">小游戏</h3>
+    <button class="game-modal-close" id="gameModalClose" type="button">✕ 返回闽都胜迹</button>
+  </div>
+  <iframe id="gameFrame" title="小游戏" allow="autoplay; fullscreen"></iframe>
+</div>
+
+<!-- ===== 闽都日记内嵌数据：原「旅游日记＋八景图鉴打卡.html」完整内容（base64），内嵌后不再依赖外部文件 ===== -->
+<script>
+window.__loadDiaryFrame=function(entry){
+  var df=document.getElementById('diaryFrame'); if(!df) return;
+  df.src='apps/diary.html?entry='+encodeURIComponent(entry||'');
+};
+</script>
+<!-- ===== 小游戏内嵌数据：糖画记 / 油纸伞制作记（base64），内嵌后不再依赖外部 html ===== -->
+<script>
+window.__loadGameFrame=function(key){
+  var f=document.getElementById('gameFrame'); if(!f) return;
+  f.src=(key==='tanghua')?'apps/tanghua.html':'apps/umbrella.html';
+};
+</script>
+<!-- 写日记全屏弹层 -->
+<div class="game-modal" id="diaryModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="闽都日记">
+  <div class="game-modal-bar">
+    <h3>闽都日记 · 写日记</h3>
+    <button class="game-modal-close" id="diaryModalClose" type="button">✕ 返回闽都胜迹</button>
+  </div>
+  <iframe id="diaryFrame" title="闽都日记" allow="autoplay; fullscreen"></iframe>
+</div>
+<script>
+(function(){
+  var GAMES={
+    tanghua:{title:'三坊七巷 · 糖画记',src:'sanfang-tanghua(4).html'},
+    umbrella:{title:'油纸伞制作记',src:'油纸伞制作记(3).html'}
+  };
+  var modal=document.getElementById('gameModal'),
+      frame=document.getElementById('gameFrame'),
+      title=document.getElementById('gameModalTitle');
+  function openGame(key){
+    var g=GAMES[key]; if(!g||!modal||!frame) return;
+    if(typeof stopNarration==='function') stopNarration();
+    title.textContent=g.title;
+    window.__loadGameFrame(key);
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    document.body.classList.add('no-scroll');
+  }
+  function closeGame(){
+    if(!modal||!frame) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+    frame.removeAttribute('srcdoc'); frame.src='about:blank';
+    document.body.classList.remove('no-scroll');
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest && e.target.closest('.game-start-btn');
+    if(b){ openGame(b.getAttribute('data-game')); return; }
+    if(e.target.closest && e.target.closest('#gameModalClose')){ closeGame(); return; }
+    if(e.target===modal) closeGame();
+  });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&modal.classList.contains('open')) closeGame(); });
+  window.openMiniGame=openGame; window.closeMiniGame=closeGame;
+})();
+</script>
+</main>
+<!-- 收集袋抽屉 -->
+<div class="drawer" id="bagDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <h2>收集袋</h2>
+      <div style="font-size:12.5px;color:var(--ink-soft);" id="bagSub">已收 0 件</div>
+    </div>
+    <button class="icon-btn" id="bagClose" aria-label="关闭收集袋">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <div class="collect-grid" id="bagGrid"></div>
+    <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px;">
+      <button class="btn ghost" id="btnPoster" style="width:100%;">生成通关海报</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用弹层 -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- 交通过渡 -->
+<div class="transit" id="transit">
+  <div class="transit-lines" id="transitLines"></div>
+  <div class="transit-card">
+    <div class="transit-router">METRO · 换乘</div>
+    <div class="transit-bus">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="12" y="14" width="40" height="34" rx="7"/><path d="M12 34h40M20 48v6M44 48v6M22 24h6M36 24h6"/>
+      </svg>
+    </div>
+    <h3 id="transitTitle">前往下一站</h3>
+    <div class="transit-stops" id="transitStops"></div>
+    <div class="transit-msg" id="transitMsg">正在进站…</div>
+  </div>
+</div>
+
+<!-- 3D 场景外壳 -->
+<div class="scene3d" id="scene3d">
+  <div class="x3d-wrap" id="x3dWrap" hidden>
+    <iframe id="x3dFrame" title="西禅寺 3D 复原" allow="fullscreen"></iframe>
+    <button class="x3d-close" id="x3dClose" type="button">✕ 关闭 3D</button>
+  </div>
+  <div class="s3d-bar">
+    <h3 id="s3dTitle">3D 场景</h3>
+    <div class="grp">
+      <button id="s3dRotL">← 左转</button>
+      <button id="s3dRotR">右转 →</button>
+      <button id="s3dZoomIn">放大</button>
+      <button id="s3dZoomOut">缩小</button>
+      <button id="s3dTop">俯视</button>
+      <button id="s3dReset">复位</button>
+    </div>
+    <a id="s3dNew" target="_blank" rel="noopener" style="padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,249,243,.12);color:#F7EFE6;text-decoration:none;display:none;align-items:center;">新窗口打开</a>
+
+<button id="s3dClose" style="background:rgba(217,137,126,.9);color:#fff;">关闭 3D</button>
+  </div>
+  <div class="s3d-stage" id="s3dStage">
+    <div class="s3d-ground" id="s3dGround"></div>
+    <div class="s3d-hint">按住拖动旋转视角 · 点建筑看介绍</div>
+    <div class="s3d-info hidden" id="s3dInfo">
+      <h4 id="s3dInfoTitle"></h4>
+      <p id="s3dInfoDesc"></p>
+    </div>
+  </div>
+</div>
+
+<div class="toast-layer" id="toastLayer"></div>
+<!-- ===== AI 解说助手 · 小茉莉 ===== -->
+<div class="ai-buddy" id="aiBuddy" aria-live="polite">
+  <button class="ai-buddy-fab" id="aiBuddyFab" type="button" aria-label="打开漫游助手" aria-expanded="false">
+    <img class="ai-buddy-img" src="images/985865edcd8de978.png" alt="小茉莉助手">
+  </button>
+  <div class="ai-buddy-bubble" id="aiBuddyBubble" role="status">
+    <button class="ai-buddy-bubble-close" id="aiBubbleClose" type="button" aria-label="关闭提示">×</button>
+    <p class="ai-buddy-bubble-text" id="aiBubbleText"></p>
+  </div>
+  <aside class="ai-buddy-panel" id="aiBuddyPanel" role="dialog" aria-label="漫游助手面板" hidden>
+    <header class="ai-buddy-head">
+      <div class="ai-buddy-head-avatar" id="aiBuddyAvatar"></div>
+      <div class="ai-buddy-head-txt">
+        <strong>小茉莉 · 漫游助手</strong>
+        <span id="aiBuddyPageLabel">首页</span>
+      </div>
+      <button class="ai-buddy-head-close" id="aiBuddyClose" type="button" aria-label="关闭面板">×</button>
+    </header>
+    <div class="ai-buddy-body">
+      <p class="ai-buddy-hint">我能帮你跳转景点、民俗、美食、足迹、趣味游戏和查看日记，点建议或直接输入都行。</p>
+      <p class="ai-buddy-tip" id="aiBuddyTip"></p>
+      <div class="ai-buddy-actions" id="aiBuddyActions"></div>
+      <div class="ai-buddy-chips" id="aiBuddyChips"></div>
+      <div class="ai-buddy-answer" id="aiBuddyAnswer" hidden></div>
+      <div class="ai-suggest" id="aiSuggest"></div>
+      <div class="ai-buddy-chat" id="aiChat">
+        <div class="ai-chat-log" id="aiChatLog"></div>
+        <div class="ai-chat-input">
+          <input id="aiChatInput" type="text" placeholder="试试：三坊七巷 / 美食 / 日记" autocomplete="off">
+          <button id="aiChatSend" type="button">发送</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+<style>
+/* ===== AI 解说助手 · 小茉莉（透明抠图，不补圆形底） ===== */
+.ai-buddy{position:fixed;right:22px;bottom:18px;z-index:185;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:var(--font);user-select:none;-webkit-user-select:none;transition:left .28s ease,right .28s ease,top .28s ease;}
+.ai-buddy.edge-docked{transition:left .32s cubic-bezier(.22,.8,.24,1),right .32s cubic-bezier(.22,.8,.24,1),top .22s ease;}
+.ai-buddy.is-dragging{transition:none !important;}
+.ai-buddy.edge-docked .ai-buddy-bubble{display:none;}
+.ai-buddy.edge-docked .ai-buddy-fab{cursor:ew-resize;}
+.ai-buddy.edge-docked[data-edge="right"] .ai-buddy-fab{transform-origin:100% 70%;}
+.ai-buddy.edge-docked[data-edge="left"] .ai-buddy-fab{transform-origin:0 70%;}
+.ai-buddy-fab{
+  position:relative;width:140px;height:140px;
+  background:none;border:none;box-shadow:none;padding:0;
+  display:grid;place-items:center;cursor:grab;touch-action:none;
+  transform-origin:50% 100%;
+  transition:transform .18s ease;
+  animation:buddyFloat 3.6s ease-in-out infinite;
+}
+.ai-buddy-fab.dragging{cursor:grabbing;animation:none;}
+.ai-buddy-fab:active{transform:scale(.97);}
+.ai-buddy-img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 10px rgba(232,184,75,.65)) drop-shadow(0 0 20px rgba(232,184,75,.35)) drop-shadow(0 10px 10px rgba(84,68,63,.20));transition:transform .22s ease;}
+.ai-buddy-fab.is-entry .ai-buddy-img{animation:buddyGlowPulse 2.4s ease-in-out infinite;}
+.ai-buddy-fab:hover .ai-buddy-img{transform:scale(1.06) rotate(2deg);}
+.ai-buddy-fab.mood-confused{animation:buddyFloat 3.6s ease-in-out infinite, buddyTiltConfused 2.5s ease-in-out both;}
+.ai-buddy-fab.giggle{animation:buddyFloat 3.6s ease-in-out infinite, buddyGiggle 1.6s ease-in-out both;}
+.ai-buddy-fab.is-ready{animation:buddyPop .5s cubic-bezier(.34,1.56,.64,1) both, buddyFloat 3.6s ease-in-out .5s infinite;}
+.ai-buddy-fab.wave{animation:buddyFloat 3.6s ease-in-out infinite, buddyWave .6s ease-in-out both;}
+.ai-buddy-fab.celebrate{animation:buddyFloat 3.6s ease-in-out infinite, buddyCelebrate .9s ease-in-out both;}
+.ai-buddy-fab.is-talking{animation:buddyFloat 3.6s ease-in-out infinite, buddyTalk .9s ease-in-out infinite;}
+.ai-buddy-bubble{
+  position:absolute;right:0;bottom:152px;width:320px;max-width:320px;margin:0;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 5px 18px;
+  box-shadow:var(--shadow-sm);padding:12px 14px 12px 14px;
+  opacity:0;transform:translateY(8px) scale(.96);pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;
+}
+.ai-buddy-bubble.show{opacity:1;transform:translateY(0) scale(1);pointer-events:auto;}
+.ai-buddy-bubble::after{content:"";position:absolute;right:24px;bottom:-9px;width:16px;height:16px;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg);border-bottom-right-radius:4px;}
+.ai-buddy-bubble-text{margin:0;font-size:14px;line-height:1.65;color:var(--ink);padding-right:18px;}
+.ai-buddy-bubble-close{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;color:var(--ink-soft);font-size:14px;line-height:20px;display:grid;place-items:center;}
+.ai-buddy-bubble-close:hover{color:var(--accent);background:rgba(196,103,90,.1);}
+.ai-buddy-panel{
+  position:absolute;right:0;bottom:152px;
+  width:min(400px,calc(100vw - 32px));background:var(--surface);
+  border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+  max-height:calc(100vh - 190px);overflow-y:auto;overflow-x:hidden;
+  animation:buddyPanelIn .28s cubic-bezier(.34,1.3,.64,1) both;
+}
+.ai-buddy-hint{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink-soft);background:#F7EFE6;border:1px dashed rgba(196,103,90,.28);border-radius:12px;padding:9px 11px;}
+.ai-buddy-head{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--line);}
+.ai-buddy-head-avatar{width:52px;height:52px;background:none;background-position:center;background-size:contain;background-repeat:no-repeat;flex-shrink:0;filter:drop-shadow(0 2px 3px rgba(84,68,63,.18));}
+.ai-buddy-head-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.ai-buddy-head-txt strong{font-size:15px;color:var(--ink);letter-spacing:.02em;}
+.ai-buddy-head-txt span{font-size:12px;color:var(--ink-soft);}
+.ai-buddy-head-close{margin-left:auto;width:30px;height:30px;border-radius:50%;color:var(--ink-soft);font-size:18px;line-height:30px;display:grid;place-items:center;}
+.ai-buddy-head-close:hover{color:var(--accent);background:rgba(196,103,90,.1);}
+.ai-buddy-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;}
+.ai-buddy-tip{margin:0;font-size:14px;line-height:1.7;color:var(--ink);}
+.ai-buddy-actions{display:flex;flex-wrap:wrap;gap:8px;}
+.ai-buddy-actions button{
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;
+  background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1.5px rgba(196,103,90,.32);
+  transition:background .16s ease,transform .16s ease;
+}
+.ai-buddy-actions button:hover{background:#fff;box-shadow:inset 0 0 0 1.5px var(--accent);transform:translateY(-1px);}
+.ai-buddy-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.ai-buddy-chips button{
+  padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;
+  background:#F7EFE6;color:var(--ink-soft);box-shadow:inset 0 0 0 1px rgba(84,68,63,.12);
+}
+.ai-buddy-chips button:hover{color:var(--accent);background:rgba(196,103,90,.08);}
+.ai-buddy-answer{background:#F7EFE6;border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.7;color:var(--ink);}
+.ai-suggest{display:flex;flex-wrap:wrap;gap:8px;}
+.ai-suggest button{padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;background:#F7EFE6;color:var(--ink-soft);box-shadow:inset 0 0 0 1px rgba(84,68,63,.12);font-family:inherit;}
+.ai-suggest button:hover{color:var(--accent);background:rgba(196,103,90,.08);}
+.ai-buddy-chat{display:flex;flex-direction:column;gap:8px;}
+.ai-chat-log{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;}
+.ai-chat-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.65;white-space:pre-line;}
+.ai-chat-msg.ai{background:#F7EFE6;color:var(--ink);align-self:flex-start;border:1px solid var(--line);border-bottom-left-radius:4px;}
+.ai-chat-msg.me{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.ai-chat-input{display:flex;gap:8px;}
+.ai-chat-input input{flex:1;min-width:0;height:40px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:13.5px;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ai-chat-input input::placeholder{color:var(--ink-soft);}
+.ai-chat-input button{flex-shrink:0;height:40px;padding:0 16px;border-radius:999px;background:var(--primary);color:#fff;font-weight:700;font-size:13px;font-family:inherit;}
+.ai-chat-input button:hover{background:var(--accent);}
+@keyframes buddyFloat{0%,100%{transform:rotate(-6deg);}50%{transform:rotate(6deg);}}
+@keyframes buddyPop{from{transform:scale(.35);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes buddyWave{0%,100%{transform:rotate(0);}25%{transform:rotate(-8deg) translateY(-2px);}60%{transform:rotate(7deg) translateY(-1px);}}
+@keyframes buddyCelebrate{0%{transform:translateY(0) scale(1);}30%{transform:translateY(-14px) scale(1.1) rotate(-3deg);}60%{transform:translateY(0) scale(.97);}100%{transform:translateY(0) scale(1);}}
+@keyframes buddyTalk{0%,100%{transform:scale(1) translateY(0);}50%{transform:scale(1.03) translateY(-2px);}}
+@keyframes buddyTiltConfused{0%,100%{transform:rotate(-8deg);}}
+@keyframes buddyGiggle{0%,100%{transform:rotate(0) scale(1);}30%{transform:rotate(4deg) scale(1.04);}60%{transform:rotate(-3deg) scale(1.02);}}
+@keyframes buddyPanelIn{from{transform:translateY(14px) scale(.96);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+@keyframes buddyGlowPulse{
+  0%,100%{filter:drop-shadow(0 0 8px rgba(232,184,75,.6)) drop-shadow(0 0 16px rgba(232,184,75,.35)) drop-shadow(0 10px 10px rgba(84,68,63,.20));}
+  50%{filter:drop-shadow(0 0 16px rgba(232,184,75,.95)) drop-shadow(0 0 34px rgba(232,184,75,.6)) drop-shadow(0 10px 12px rgba(84,68,63,.20));}
+}
+@media (prefers-reduced-motion:reduce){
+  .ai-buddy-fab{animation:none !important;}
+  .ai-buddy-panel,.ai-buddy-bubble{transition:none !important;}
+}
+@media(max-width:760px){
+  .ai-buddy{right:14px;bottom:14px;}
+  .ai-buddy-fab{width:116px;height:116px;}
+  .ai-buddy-bubble{width:230px;max-width:230px;bottom:128px;}
+  .ai-buddy-panel{bottom:128px;max-height:calc(100vh - 160px);}
+}
+
+/* ===== 全站按钮文字/图标居中兜底（含圆形关闭钮、胶囊、箭头、进入按钮） ===== */
+.card-close{
+  display:grid;place-items:center;padding:0;line-height:1;
+}
+.trail-arrow,
+.s3d-bar button,
+.map-pop button,
+.enter,
+.go-btn,
+.hud button,
+.poi-nav .pill,
+.pill-cta{
+  display:inline-flex;align-items:center;justify-content:center;line-height:1;
+}
+.map-toolbar button{justify-content:center;}
+.icon-btn{line-height:1;}
+.icon-btn svg{display:block;}
+
+/* ===== 站点封面：解说按钮移到标题右侧，去底框、标题字体 + 下划线 ===== */
+.cover-title-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+.narrate-link{
+  display:inline-flex;align-items:baseline;gap:6px;
+  padding:0;border:none;border-radius:0;min-height:auto;
+  background:transparent;color:var(--accent);
+  font-family:"Noto Serif SC","Songti SC","STSong",serif;
+  font-size:clamp(16px,1.7vw,20px);font-weight:700;letter-spacing:.06em;
+  box-shadow:none;cursor:pointer;
+  text-decoration:underline;text-underline-offset:7px;
+  text-decoration-color:rgba(196,103,90,.5);
+  transition:color .16s ease,text-decoration-color .16s ease;
+}
+.narrate-link:hover{background:transparent;transform:none;color:var(--accent);text-decoration-color:var(--accent);}
+.narrate-link:active{transform:none;}
+
+</style>
+
+<script src="js/app.js"></script>
+<script src="js/patch.js"></script>
+<script src="js/aibuddy.js"></script>
+</body>
+</html>

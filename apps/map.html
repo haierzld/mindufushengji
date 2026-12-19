@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>闽都漫游 · 福州交互地图</title>
+<style>
+@font-face{font-family:"三极行楷简体-粗";src:url("../fonts/eeb0a08033679b68.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap;}
+
+  :root{
+    --pink1:#f0ebe1;--pink2:#e9e1d3;--red:#8c877a;--red-deep:#6e6a5e;
+    --gold:#c9973f;--ink:#33281f;--muted:#a08a6a;--far:#d9cfc8;
+  }
+  *{box-sizing:border-box}
+  /* 透明背景：便于嵌入其他页面时直接透出宿主背景 */
+  html,body{margin:0;padding:0;background:transparent!important}
+  body{
+    min-height:100vh;min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    background:transparent!important;
+    color:var(--ink);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{display:none!important}
+
+  /* 9:16 竖版画布，--u = 画布宽度的 1% */
+  .page{
+    --u:calc(min(100vw,56.25vh)/100);
+    --u:calc(min(100vw,56.25dvh)/100);
+    position:relative;z-index:1;
+    width:calc(var(--u)*100);
+    height:calc(var(--u)*177.7778);
+    padding:calc(var(--u)*3.2) calc(var(--u)*4.5) calc(var(--u)*3);
+    display:flex;flex-direction:column;
+  }
+
+  /* 顶部 */
+  .topbar{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2);margin-bottom:0}
+  .brand{display:flex;align-items:center;gap:calc(var(--u)*2)}
+  .cloud{width:calc(var(--u)*11);height:calc(var(--u)*6);flex:none}
+  .brand h1{
+    margin:0;font-family:"Noto Serif SC","Songti SC","STSong",serif;
+    font-size:calc(var(--u)*8.5);line-height:1;font-weight:700;letter-spacing:calc(var(--u)*1.2);
+    color:var(--ink);text-shadow:0 2px 0 rgba(255,255,255,.5);
+  }
+  .brand-sub{
+    margin:calc(var(--u)*0.8) 0 0;text-align:center;
+    font-size:calc(var(--u)*2);letter-spacing:calc(var(--u)*0.6);color:#8c7460;
+  }
+  .seal{
+    display:inline-block;margin-left:calc(var(--u)*0.7);
+    padding:calc(var(--u)*0.35) calc(var(--u)*0.8);
+    border:1.5px solid var(--red);color:var(--red);border-radius:3px;
+    font-family:"Noto Serif SC",serif;font-size:calc(var(--u)*2);
+    line-height:1;letter-spacing:calc(var(--u)*0.15);transform:rotate(-4deg);vertical-align:4px;
+  }
+  .top-actions{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2);flex-wrap:wrap}
+  .pill{
+    display:inline-block;padding:calc(var(--u)*1.4) calc(var(--u)*3.4);border-radius:999px;
+    background:var(--red);color:#fff;font-size:calc(var(--u)*2.2);letter-spacing:calc(var(--u)*0.35);
+    box-shadow:0 4px 12px rgba(110,104,90,.2);
+  }
+  .pill-cta{
+    border:0;cursor:pointer;font-family:inherit;
+    background:var(--gold);box-shadow:0 4px 12px rgba(160,120,40,.22);
+    transition:transform .18s,box-shadow .18s;
+  }
+  .pill-cta:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(160,120,40,.3)}
+  .pill-cta:active{transform:translateY(0)}
+
+  /* 地图舞台：底图已抠掉粉背景/远山/云雾，只保留 2.5D 微缩地形块 */
+  .map-wrap{position:relative;margin:calc(var(--u)*4) 0 0}
+  .map-stage{
+    position:relative;width:100%;aspect-ratio:1920/1050;margin:0 auto;
+    border-radius:calc(var(--u)*2.5);
+  }
+  .map-stage > img{
+    display:block;width:100%;height:100%;object-fit:cover;user-select:none;
+    border-radius:calc(var(--u)*2.5);
+  }
+  .leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+  .leaders line{stroke:var(--red);stroke-width:1.6;opacity:.38;stroke-dasharray:5 4;transition:all .25s}
+  .leaders circle{fill:var(--red);opacity:.55;transition:all .25s}
+  .leaders .active{stroke:var(--gold);stroke-width:2.6;opacity:.95;stroke-dasharray:none}
+  .leaders circle.active{fill:var(--gold);opacity:1}
+
+  /* 竖排吊牌 */
+  .node{
+    position:absolute;z-index:5;transform:translate(-50%,-50%);
+    writing-mode:vertical-rl;text-orientation:upright;
+    background:var(--red);color:#fff;border:1px solid transparent;border-radius:calc(var(--u)*1);
+    padding:calc(var(--u)*0.8) calc(var(--u)*0.45);
+    font-family:"Noto Serif SC",serif;font-size:calc(var(--u)*0.95);letter-spacing:calc(var(--u)*0.18);
+    line-height:1.15;cursor:pointer;opacity:.82;white-space:nowrap;
+    box-shadow:0 2px 7px rgba(96,90,78,.24);
+    transition:opacity .2s,transform .2s,box-shadow .2s,border-color .2s;
+  }
+  .node:hover{opacity:1;transform:translate(-50%,-56%);box-shadow:0 0 0 5px rgba(110,104,90,.16),0 8px 18px rgba(96,90,78,.28)}
+  .node.visited{border-color:var(--gold);opacity:.95}
+  .node.selected{
+    opacity:1;border-color:var(--gold);
+    box-shadow:0 0 0 4px rgba(201,151,63,.3),0 10px 22px rgba(96,90,78,.3);
+  }
+  .node.dimmed{opacity:.4}
+  .node.touring{animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{
+    0%,100%{box-shadow:0 0 0 3px rgba(201,151,63,.25),0 6px 16px rgba(96,90,78,.25)}
+    50%{box-shadow:0 0 0 9px rgba(201,151,63,.08),0 6px 16px rgba(96,90,78,.25)}
+  }
+  .node .short{display:none}
+
+  /* 景点小标签 */
+  .spot-label{
+    position:absolute;z-index:4;transform:translate(-50%,-50%);
+    background:rgba(255,255,255,.92);color:#7a6650;
+    border:1px solid rgba(160,138,106,.4);border-radius:calc(var(--u)*0.7);
+    padding:calc(var(--u)*0.2) calc(var(--u)*0.5);font-size:calc(var(--u)*0.75);line-height:1.4;white-space:nowrap;cursor:pointer;
+    box-shadow:0 2px 6px rgba(80,60,40,.12);opacity:.82;
+    transition:all .2s;
+  }
+  .spot-label:hover{opacity:1;transform:translate(-50%,-62%);border-color:var(--red)}
+  .spot-label.selected{opacity:1;color:var(--red-deep);border-color:var(--red);font-weight:600}
+  .spot-label.dimmed{opacity:.55}
+  .spot-label.touring{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,151,63,.18)}
+
+  /* 信息卡 */
+  .card{
+    position:absolute;z-index:20;width:clamp(190px,calc(var(--u)*46),280px);
+    background:#fff;border-radius:13px;overflow:hidden;
+    box-shadow:0 14px 34px rgba(80,45,30,.24);
+    animation:pop .22s ease-out;
+  }
+  .card[hidden]{display:none}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  .card-head{
+    background:var(--red-deep);color:#fff;padding:10px 13px;
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:16px;font-family:"Noto Serif SC",serif;letter-spacing:1px;
+  }
+  .card-close{
+    border:0;background:rgba(255,255,255,.18);color:#fff;width:22px;height:22px;
+    border-radius:50%;font-size:16px;line-height:1;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .card-close:hover{background:rgba(255,255,255,.32)}
+  .card-body{padding:11px 14px 13px;position:relative}
+  .card-desc{margin:0 0 9px;font-size:12px;color:#7a6650;line-height:1.55}
+  .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:12.5px;color:#4a3b2e}
+  .row-ico{
+    flex:none;width:22px;height:22px;border-radius:50%;
+    background:#efe9dd;color:var(--red-deep);font-size:11px;
+    display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;
+  }
+  .enter{
+    width:100%;margin-top:10px;padding:9px;border:0;border-radius:8px;
+    background:var(--red);color:#fff;font-family:inherit;font-size:13px;letter-spacing:1px;cursor:pointer;
+    transition:background .18s;
+  }
+  .enter:hover{background:#5f5b50}
+  .stamp{
+    position:absolute;right:12px;bottom:42px;
+    border:2px solid var(--red-deep);color:var(--red-deep);border-radius:6px;
+    padding:2px 7px;font-family:"Noto Serif SC",serif;font-size:14px;letter-spacing:2px;
+    transform:rotate(-14deg);opacity:.82;pointer-events:none;
+  }
+
+  /* 底部进度：横排胶囊条，居中于右侧地图区 */
+  .foot{
+    position:absolute;left:33.333%;right:0;bottom:calc(var(--u)*1.8);
+    margin:0;padding:calc(var(--u)*0.65) calc(var(--u)*1.8);
+    display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.4);
+    font-size:calc(var(--u)*0.9);color:#8c7460;z-index:25;
+    background:rgba(255,249,243,.82);border:1px solid rgba(160,138,106,.28);
+    border-radius:999px;box-shadow:0 4px 14px rgba(80,60,40,.1);
+  }
+  .foot strong{color:var(--red-deep);font-weight:600}
+  .foot-ctrl{display:flex;align-items:center;gap:calc(var(--u)*1.4)}
+  .foot .pill-cta{padding:calc(var(--u)*0.45) calc(var(--u)*1.2);font-size:calc(var(--u)*0.9);box-shadow:none}
+  .reset{border:0;background:none;color:#8c7460;font-family:inherit;font-size:calc(var(--u)*2);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .foot .reset{
+    text-decoration:none;border:1px solid rgba(160,138,106,.45);border-radius:999px;
+    padding:calc(var(--u)*0.45) calc(var(--u)*1.2);font-size:calc(var(--u)*1.5);
+  }
+  .reset:hover{color:var(--red-deep)}
+  .swipe-hint{display:none}
+
+  /* 提示 */
+  .toast{
+    position:fixed;left:50%;bottom:30px;transform:translate(-50%,12px);
+    background:rgba(51,40,31,.93);color:#fff;padding:10px 20px;border-radius:999px;
+    font-size:13px;letter-spacing:1px;opacity:0;pointer-events:none;z-index:99;
+    transition:opacity .25s,transform .25s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+
+/* ===== 横屏适配：地图铺满，控件收成角标，可拖拽缩放 ===== */
+.page{
+  --u:calc(min(100vw,177.7778vh)/100);
+  width:calc(var(--u)*100);
+  height:calc(var(--u)*56.25);
+  padding:0;display:block;
+}
+/* 福州界面：左侧 1/3 介绍面板，右侧 2/3 地图模型完整展示 */
+.map-wrap{
+  position:absolute;left:33.333%;right:0;top:0;bottom:0;
+  margin:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.map-stage{
+  position:relative;
+  width:100%;aspect-ratio:1920/1050;
+  margin:0;border-radius:0;
+  transform-origin:center center;cursor:grab;will-change:transform;
+}
+.map-stage.dragging{cursor:grabbing}
+.map-stage>img{border-radius:0;pointer-events:none;object-fit:contain}
+/* 大标题与静态胶囊彻底移除，避免压图 */
+.brand{display:none}
+.topbar{position:static;display:block;background:none;padding:0;backdrop-filter:none}
+.top-actions{
+  position:absolute;top:calc(var(--u)*1.6);right:calc(var(--u)*2);
+  z-index:30;pointer-events:auto;background:none;padding:0;backdrop-filter:none;
+}
+.top-actions .pill:not(.pill-cta){display:none}
+.pill-cta{
+  padding:calc(var(--u)*0.7) calc(var(--u)*1.8);
+  font-size:calc(var(--u)*1.8);
+  box-shadow:0 3px 10px rgba(160,120,40,.3);
+}
+.foot{
+  position:absolute;top:auto;left:33.333%;right:0;
+  bottom:calc(var(--u)*1.8);z-index:30;margin:0;
+  display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.4);
+  padding:calc(var(--u)*0.65) calc(var(--u)*1.8);
+  background:rgba(255,249,243,.82);
+  border:1px solid rgba(160,138,106,.28);
+  border-radius:999px;backdrop-filter:none;
+  font-size:calc(var(--u)*0.9);
+  max-width:none;white-space:nowrap;
+  line-height:1.7;
+}
+.foot-ctrl{display:flex;align-items:center;gap:calc(var(--u)*1.1)}
+.foot .pill-cta{
+  padding:calc(var(--u)*0.45) calc(var(--u)*1.2);
+  font-size:calc(var(--u)*0.9);box-shadow:none;white-space:nowrap;
+}
+.foot .reset{
+  text-decoration:none;border:1px solid rgba(160,138,106,.45);
+  border-radius:999px;padding:calc(var(--u)*0.35) calc(var(--u)*0.9);
+  font-size:calc(var(--u)*0.9);white-space:nowrap;
+}
+/* 左侧福州介绍栏：整栏纵向排布（面包屑 / 标题 / 副题 / 正文 / 数据 / 按钮） */
+.fz-intro{
+  position:absolute;left:0;top:0;bottom:0;width:33.333%;
+  z-index:18;pointer-events:none;
+  display:flex;flex-direction:column;align-items:flex-start;
+  padding:calc(var(--u)*3) calc(var(--u)*3) calc(var(--u)*3) calc(var(--u)*4.5);
+  background:linear-gradient(90deg,
+    rgba(247,239,230,.97) 0%,
+    rgba(247,239,230,.93) 52%,
+    rgba(247,239,230,.6) 82%,
+    rgba(247,239,230,0) 100%);
+}
+.fz-intro::after{
+  content:"";position:absolute;right:0;top:0;bottom:0;width:1px;
+  background:rgba(160,138,106,.26);pointer-events:none;
+}
+.fz-intro .eyebrow{
+  font-size:calc(var(--u)*0.85);letter-spacing:calc(var(--u)*0.3);
+  color:#a08a6a;font-weight:700;margin-bottom:calc(var(--u)*1.1);
+}
+.fz-intro h2{
+  font-family:"三极行楷简体-粗","STKaiti","KaiTi","Songti SC",serif;
+  font-size:clamp(28px,calc(var(--u)*4.4),50px);line-height:1.1;
+  letter-spacing:calc(var(--u)*0.5);color:#33281f;font-weight:400;
+  text-shadow:0 2px 14px rgba(255,249,243,.9);
+}
+.fz-intro h2 .seal{
+  font-size:calc(var(--u)*1.9);vertical-align:calc(var(--u)*0.6);
+  margin-left:calc(var(--u)*1);transform:rotate(-4deg);
+}
+.fz-intro .subtitle{
+  margin-top:calc(var(--u)*0.7);
+  font-size:calc(var(--u)*1.12);letter-spacing:calc(var(--u)*0.14);
+  color:#8c7460;
+}
+.fz-intro .rule{
+  width:calc(var(--u)*6);height:1px;margin:calc(var(--u)*1.2) 0 calc(var(--u)*1.1);
+  background:linear-gradient(90deg,#6e6a5e,rgba(201,151,63,.3));
+}
+.fz-intro .intro{display:flex;flex-direction:column;gap:calc(var(--u)*0.7);}
+.fz-intro p{
+  margin:0;max-width:calc(var(--u)*30);
+  font-size:calc(var(--u)*0.92);line-height:1.75;color:#6d5a49;
+  text-shadow:0 1px 10px rgba(255,249,243,.95);
+}
+.fz-stats{
+  display:flex;gap:calc(var(--u)*3.2);
+  margin-top:calc(var(--u)*1.4);padding-top:calc(var(--u)*1);
+  border-top:1px solid rgba(160,138,106,.32);
+}
+.fz-stats .st-v{
+  font-family:"Noto Serif SC",serif;font-size:calc(var(--u)*1.9);
+  font-weight:700;color:var(--red-deep);line-height:1;
+}
+.fz-stats .st-l{
+  margin-top:calc(var(--u)*0.4);font-size:calc(var(--u)*0.82);
+  color:#8c7460;letter-spacing:.08em;
+}
+.fz-actions{
+  display:flex;gap:calc(var(--u)*1.1);
+  margin-top:calc(var(--u)*1.4);pointer-events:auto;
+}
+.fz-btn{
+  padding:calc(var(--u)*0.6) calc(var(--u)*1.8);border:0;border-radius:999px;
+  background:var(--gold);color:#fff;font-family:inherit;font-size:calc(var(--u)*1.12);
+  font-weight:700;letter-spacing:calc(var(--u)*0.06);cursor:pointer;
+  box-shadow:0 3px 10px rgba(160,120,40,.25);
+}
+.fz-btn.ghost{
+  background:transparent;color:#8c7460;
+  border:1px solid rgba(160,138,106,.55);box-shadow:none;
+}
+.fz-btn:hover{filter:brightness(1.05)}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="cloud" viewBox="0 0 64 32" aria-hidden="true">
+        <path d="M5 25c-3.5 0-5.5-2-5.5-4.7 0-2.6 2.2-4.9 5.4-5.1.2-4.7 3.9-8.5 8.9-8.5 3.5 0 6.5 1.9 8.1 4.7 1.8-2 4.5-3.2 7.5-3.2 5.3 0 9.5 4 9.8 9.1 3.9.3 6.5 2.7 6.5 5.5 0 2.8-2.2 4.2-6 4.2H5z" fill="#8c877a" opacity=".86"/>
+        <path d="M13 12c1.4-1.8 3.5-2.9 6-2.9M38 11c2-1.7 4.6-2.6 7.2-2.4" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>福州<span class="seal">闽都</span></h1>
+        <p class="brand-sub">闽都胜迹 · 八处寻踪</p>
+      </div>
+    </div>
+  </header>
+
+  <aside class="fz-intro" aria-label="福州介绍">
+    <div class="eyebrow">全景导览</div>
+    <h2>福州</h2>
+    <div class="subtitle">三山两塔 · 闽江穿城</div>
+    <div class="rule"></div>
+    <div class="intro">
+      <p>公元前二〇二年，闽越王无诸在这里筑冶城，福州自此建城。两千二百多年来，城址基本未移，山、江与坊巷彼此咬合，长成今天的模样。</p>
+      <p>屏山、乌山、于山鼎立城中，白塔与乌塔隔城相望。古人所说的「三山两塔」，就是这幅从城中抬头便能看见的天际线。</p>
+      <p>闽江从城南流过，潮汐带来商船，也带来会馆与洋楼。沿江往东，是上下杭的码头与烟台山的红砖；回头望城，坊巷里还留着茉莉花香。</p>
+    </div>
+    <div class="fz-stats">
+      <div><div class="st-v">08</div><div class="st-l">处胜迹</div></div>
+      <div><div class="st-v">53</div><div class="st-l">个点位</div></div>
+      <div><div class="st-v">203</div><div class="st-l">枚小点</div></div>
+    </div>
+    <div class="fz-actions">
+      <button class="fz-btn fz-start" type="button">从第一处开始</button>
+      <button class="fz-btn ghost fz-home" type="button">返回首页</button>
+    </div>
+  </aside>
+
+  <main class="map-wrap">
+    <div class="map-stage" id="stage">
+      <img src="../images/8ac4e0b31cc20257.png" alt="福州等距2.5D青绿山水地图底图">
+      <svg class="leaders" id="leaders" viewBox="0 0 1920 1050" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div id="nodes"></div>
+      <section class="card" id="card" hidden aria-live="polite"></section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-status">已点亮 <strong id="litCount">0</strong>/8 · 已完成 <strong id="doneCount">0</strong>/8</div>
+    <div class="foot-ctrl">
+      <button class="pill pill-cta" id="tourBtn" type="button">▶ 一键漫游</button>
+      <button class="reset" id="resetBtn" type="button">清空进度</button>
+    </div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SPOTS = [
+  {id:"sanfang", name:"三坊七巷", short:"三坊七巷", region:"鼓楼坊巷", icon:"古厝门楼",
+   anchor:[429,554], tag:[18,36], label:[22,49],
+   desc:"唐末成型的里坊活化石，福州城中唯一带合成玩法的街区。",
+   rows:[["点位","6 个点位 · 18 条解说"],["收集","茉莉花 / 红绳 → 手串"],["答题","5 题"]]},
+  {id:"minjiang", name:"闽江之心", short:"闽江", region:"台江滨江", icon:"滨江广场",
+   anchor:[550,733], tag:[27,80], label:[29,61],
+   desc:"一江两岸的城市客厅，青年广场、解放大桥与江心岛串起福州夜色。",
+   rows:[["点位","6 个点位 · 18 条解说"],["收集","江风铃串"],["答题","4 题"]]},
+  {id:"hualinsi", name:"华林寺大殿", short:"华林寺", region:"屏山片区", icon:"古寺大殿",
+   anchor:[980,480], tag:[40,20], label:[45,43],
+   desc:"长江以南现存最古老的木构建筑，斗拱之间没有一颗铁钉。",
+   rows:[["点位","3 个点位 · 9 条解说"],["玩法","斗拱榫卯拼搭"],["答题","3 题"]]},
+  {id:"baota", name:"于山白塔", short:"白塔", region:"城内于山", icon:"古塔",
+   anchor:[225,567], tag:[4,42], label:[12,51],
+   desc:"定光塔影立城心，福州古城最醒目的天际线。",
+   rows:[["点位","3 个点位 · 8 条解说"],["玩法","登塔祈福签"],["答题","3 题"]]},
+  {id:"gushan", name:"鼓山涌泉寺", short:"涌泉寺", region:"东郊鼓山", icon:"山寺宝塔",
+   anchor:[1327,538], tag:[70,18], label:[69,46],
+   desc:"千年古刹，闽刹之冠，摩崖石刻满山。",
+   rows:[["点位","5 个点位 · 15 条解说"],["收集","摩崖石刻拓片"],["答题","5 题"]]},
+  {id:"yantai", name:"烟台山", short:"烟台山", region:"仓山片区", icon:"洋楼",
+   anchor:[779,717], tag:[42,68], label:[48,62],
+   desc:"万国建筑与领事馆旧址，梅坞路拐角就是一整个近代福州。",
+   rows:[["点位","5 个点位 · 14 条解说"],["收集","领事馆旧影明信片"],["答题","4 题"]]},
+  {id:"xichan", name:"西禅古寺", short:"西禅寺", region:"西郊怡山", icon:"寺院古厝",
+   anchor:[1543,563], tag:[88,32], label:[80,49],
+   desc:"荔枝树环绕的唐代古刹，城中闹市里的一口清静。",
+   rows:[["点位","4 个点位 · 10 条解说"],["玩法","荔枝祈福"],["答题","4 题"]]},
+  {id:"shangxiahang", name:"上下杭", short:"上下杭", region:"台江码头", icon:"石拱桥",
+   anchor:[354,700], tag:[10,74], label:[19,62],
+   desc:"闽商聚落的百年商埠，桥下是当年舟楫往来的内河。",
+   rows:[["点位","6 个点位 · 16 条解说"],["收集","商号账本残页"],["答题","5 题"]]}
+];
+
+const KEY = "fuzhou_map_progress_v1";
+const stage = document.getElementById("stage");
+const leaders = document.getElementById("leaders");
+const nodesBox = document.getElementById("nodes");
+const card = document.getElementById("card");
+const toastEl = document.getElementById("toast");
+const tourBtn = document.getElementById("tourBtn");
+const litCount = document.getElementById("litCount");
+const doneCount = document.getElementById("doneCount");
+
+let progress = {visited:[], completed:[]};
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (saved && Array.isArray(saved.visited) && Array.isArray(saved.completed)) progress = saved;
+} catch (e) { /* 忽略损坏的本地数据 */ }
+let selected = null;
+let tourTimer = null;
+let toastTimer = null;
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(progress)); }catch(e){} }
+function toast(msg){
+  toastEl.textContent = msg; toastEl.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>toastEl.classList.remove("show"), 2200);
+}
+function pctX(v){ return (v/100*1920).toFixed(1); }
+function pctY(v){ return (v/100*1050).toFixed(1); }
+
+// 生成引线 + 锚点 + 吊牌 + 小标签
+SPOTS.forEach(s=>{
+  const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+  line.setAttribute("x1",pctX(s.tag[0])); line.setAttribute("y1",pctY(s.tag[1]));
+  line.setAttribute("x2",s.anchor[0]); line.setAttribute("y2",s.anchor[1]);
+  line.dataset.id = s.id; leaders.appendChild(line);
+
+  const dot = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  dot.setAttribute("cx",s.anchor[0]); dot.setAttribute("cy",s.anchor[1]);
+  dot.setAttribute("r","5"); dot.dataset.id = s.id; leaders.appendChild(dot);
+
+  const node = document.createElement("button");
+  node.type = "button"; node.className = "node"; node.dataset.id = s.id;
+  node.style.left = s.tag[0]+"%"; node.style.top = s.tag[1]+"%";
+  node.setAttribute("aria-label","查看 "+s.name);
+  node.innerHTML = '<span class="full">'+s.name+'</span><span class="short">'+s.short+'</span>';
+  node.addEventListener("click",()=>select(s.id));
+  nodesBox.appendChild(node);
+
+  const lab = document.createElement("button");
+  lab.type = "button"; lab.className = "spot-label"; lab.dataset.id = s.id;
+  lab.style.left = s.label[0]+"%"; lab.style.top = s.label[1]+"%";
+  lab.textContent = s.icon; lab.setAttribute("aria-label",s.name+" · "+s.icon);
+  lab.addEventListener("click",()=>select(s.id));
+  nodesBox.appendChild(lab);
+});
+
+function renderCard(s){
+  card.innerHTML =
+    '<div class="card-head"><span>'+s.name+'</span><button class="card-close" type="button" aria-label="关闭">×</button></div>'+
+    '<div class="card-body">'+
+      '<p class="card-desc">'+s.desc+'</p>'+
+      s.rows.map(r=>'<div class="row"><span class="row-ico">'+r[0].slice(0,1)+'</span><span>'+r[1]+'</span></div>').join("")+
+      '<button class="enter" type="button">'+(progress.completed.includes(s.id)?"再次漫游":"进入漫游")+' →</button>'+
+      (progress.completed.includes(s.id)?'<div class="stamp">已完成</div>':'')+
+    '</div>';
+  const tx = s.tag[0], ty = s.tag[1];
+  let left = tx > 55 ? tx-27 : tx+5;
+  /* 详情卡避开左侧福州介绍栏 */
+  left = Math.max(35, Math.min(72, left));
+  card.style.left = left+"%";
+  card.style.top = Math.max(4, Math.min(62, ty-8))+"%";
+  card.hidden = false;
+  card.querySelector(".card-close").addEventListener("click",closeCard);
+  card.querySelector(".enter").addEventListener("click",()=>{
+    if(!progress.completed.includes(s.id)) progress.completed.push(s.id);
+    save(); renderState(); renderCard(s); updateCounts();
+    toast("正在进入「"+s.name+"」漫游…");
+    try{ window.parent.postMessage({type:'mdsjGoto', siteId:s.id}, '*'); }catch(e){}
+  });
+}
+
+function closeCard(){ card.hidden = true; selected = null; renderState(); }
+
+function select(id, force){
+  if(!force && selected === id){ closeCard(); return; }
+  selected = id;
+  if(!progress.visited.includes(id)){ progress.visited.push(id); save(); }
+  renderState(); renderCard(SPOTS.find(s=>s.id===id)); updateCounts();
+}
+
+function renderState(){
+  document.querySelectorAll(".node,.spot-label").forEach(el=>{
+    const id = el.dataset.id;
+    el.classList.toggle("selected",selected===id);
+    el.classList.toggle("visited",progress.visited.includes(id));
+    el.classList.toggle("dimmed",!!selected && selected!==id);
+  });
+  leaders.querySelectorAll("line,circle").forEach(el=>{
+    el.classList.toggle("active",el.dataset.id===selected);
+  });
+}
+
+function updateCounts(){ litCount.textContent = progress.visited.length; doneCount.textContent = progress.completed.length; }
+
+function stopTour(){
+  clearInterval(tourTimer); tourTimer = null;
+  tourBtn.textContent = "▶ 一键漫游";
+  document.querySelectorAll(".touring").forEach(el=>el.classList.remove("touring"));
+}
+function startTour(){
+  let i = 0;
+  tourBtn.textContent = "■ 停止漫游";
+  const step = ()=>{
+    const s = SPOTS[i];
+    select(s.id,true);
+    document.querySelectorAll('[data-id="'+s.id+'"]').forEach(el=>el.classList.add("touring"));
+  };
+  step();
+  tourTimer = setInterval(()=>{
+    document.querySelectorAll(".touring").forEach(el=>el.classList.remove("touring"));
+    i++;
+    if(i>=SPOTS.length){ stopTour(); toast("八处寻踪引导完成 ✨"); return; }
+    step();
+  },1200);
+}
+
+tourBtn.addEventListener("click",()=> tourTimer ? (stopTour(),toast("已停止漫游引导")) : startTour());
+/* 左栏按钮：复用原有漫游与首页跳转，不新增业务逻辑 */
+var fzStart=document.querySelector(".fz-start");
+if(fzStart) fzStart.addEventListener("click",()=>{ if(tourTimer){ stopTour(); toast("已停止漫游引导"); } else { startTour(); } });
+var fzHome=document.querySelector(".fz-home");
+if(fzHome) fzHome.addEventListener("click",()=>{
+  try{ window.parent.document.querySelector("[data-nav=home]").click(); }
+  catch(e){ try{ window.parent.postMessage({type:"mdsjHome"}, "*"); }catch(err){} }
+});
+stage.addEventListener("click",e=>{ if(e.target===stage || e.target.tagName==="IMG") closeCard(); });
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(!confirm("确定清空点亮与完成进度？")) return;
+  progress = {visited:[],completed:[]}; save(); closeCard(); updateCounts(); toast("进度已清空");
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(tourTimer) stopTour(); closeCard(); } });
+
+updateCounts();
+renderState();
+</script>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var page=document.querySelector('.page');
+  if(!stage||!page) return;
+  /* 双保险：DOM 层移除碍眼元素 */
+  var brand=document.querySelector('.brand'); if(brand) brand.parentNode.removeChild(brand);
+  var pills=document.querySelectorAll('.top-actions .pill:not(.pill-cta)');
+  for(var p=0;p<pills.length;p++) pills[p].parentNode.removeChild(pills[p]);
+
+  /* 地图已独占右侧 2/3 容器，完整展示：初始不缩放、不偏移 */
+  var baseScale=1, baseTx=0, baseTy=0;
+  var tx=baseTx,ty=baseTy,scale=baseScale,dragging=false,sx=0,sy=0,moved=false;
+  function apply(){stage.style.transform='translate('+tx+'px,'+ty+'px) scale('+scale+')'}
+  apply();
+  function isUI(e){return e.target && e.target.closest && e.target.closest('.node,.spot-label,.card,.pill-cta')}
+
+  stage.addEventListener('mousedown',function(e){
+    if(isUI(e)) return;
+    dragging=true;moved=false;
+    sx=e.clientX-tx;sy=e.clientY-ty;
+    stage.classList.add('dragging');
+  });
+  window.addEventListener('mousemove',function(e){
+    if(!dragging) return;
+    var nx=e.clientX-sx, ny=e.clientY-sy;
+    if(Math.abs(nx-tx)>2||Math.abs(ny-ty)>2) moved=true;
+    tx=nx;ty=ny;apply();
+  });
+  window.addEventListener('mouseup',function(){dragging=false;stage.classList.remove('dragging')});
+
+  stage.addEventListener('wheel',function(e){
+    if(isUI(e)) return;
+    e.preventDefault();
+    var f=e.deltaY<0?1.12:0.89;
+    var ns=Math.min(3,Math.max(0.6,scale*f));
+    var r=stage.getBoundingClientRect();
+    var mx=e.clientX-r.left-r.width/2, my=e.clientY-r.top-r.height/2;
+    tx=mx-(mx-tx)*(ns/scale); ty=my-(my-ty)*(ns/scale);
+    scale=ns;apply();
+  },{passive:false});
+
+  /* 触摸拖动 */
+  stage.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1||isUI(e)) return;
+    dragging=true;sx=e.touches[0].clientX-tx;sy=e.touches[0].clientY-ty;
+  },{passive:true});
+  stage.addEventListener('touchmove',function(e){
+    if(!dragging||e.touches.length!==1) return;
+    tx=e.touches[0].clientX-sx;ty=e.touches[0].clientY-ty;apply();
+  },{passive:true});
+  stage.addEventListener('touchend',function(){dragging=false});
+
+  /* 缩放/拖动/点击交互保留（滚轮缩放 + 拖动平移 + 吊牌点击），仅移除可见的缩放按钮 */
+  /* 精简进度条：去掉冗长提示，避免遮挡地图 */
+  var foot=document.querySelector('.foot');
+  if(foot){
+    var swipe=foot.querySelector('.swipe-hint');
+    if(swipe) swipe.parentNode.removeChild(swipe);
+    var fd=foot.querySelector('div');
+    if(fd){
+      var ns=fd.childNodes;
+      for(var ni=ns.length-1;ni>=0;ni--){
+        if(ns[ni].nodeType===3 && /点击吊牌/.test(ns[ni].textContent)){
+          ns[ni].textContent=ns[ni].textContent.replace(/\s*·\s*点击吊牌.*$/, '');
+        }
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>
